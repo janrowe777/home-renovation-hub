@@ -43,9 +43,9 @@ export const ROOMS = [
     northOffsetDeg: 90,
     compassSign: 1,
     navHotspots: [
-      { id: 'nav-living-dining', target: 'dining', label: '餐厨水吧', u: 0.8193, v: 0.5259 },
-      { id: 'nav-living-master', target: 'master-sleep', label: '主卧套房', u: 0.8821, v: 0.5221 },
-      { id: 'nav-living-balcony', target: 'balcony', label: '封后南阳台', u: 0.1739, v: 0.6816 },
+      { id: 'nav-living-dining', target: 'dining', label: '餐厨水吧', u: 0.8382, v: 0.5272, landingView: { yaw: 244, pitch: -6, fov: 76 } },
+      { id: 'nav-living-master', target: 'master-dress', label: '主卧更衣区', u: 0.8824, v: 0.5243, landingView: { yaw: 336, pitch: -6, fov: 78 } },
+      { id: 'nav-living-balcony', target: 'balcony', label: '封后南阳台', u: 0.3514, v: 0.6082, landingView: { yaw: 356, pitch: -7, fov: 78 } },
     ],
     detailPins: [
       {
@@ -137,9 +137,10 @@ export const ROOMS = [
     northOffsetDeg: 90,
     compassSign: 1,
     navHotspots: [
-      { id: 'nav-dining-living', target: 'living', label: '63㎡ 大横厅', u: 0.3504, v: 0.5408 },
-      { id: 'nav-dining-gyma', target: 'bedroom-a', label: '力量健身房', u: 0.6561, v: 0.5241 },
-      { id: 'nav-dining-studyb', target: 'bedroom-b', label: '北次卧书房', u: 0.8493, v: 0.5281 },
+      { id: 'nav-dining-living', target: 'living', label: '63㎡ 大横厅', u: 0.3673, v: 0.5645, landingView: { yaw: 332, pitch: -6, fov: 78 } },
+      { id: 'nav-dining-gyma', target: 'bedroom-a', label: '力量健身房', u: 0.6561, v: 0.5316, landingView: { yaw: 244, pitch: -7, fov: 78 } },
+      { id: 'nav-dining-studyb', target: 'bedroom-b', label: '北过道 · 北次卧', u: 0.7756, v: 0.5468, landingView: { yaw: 278, pitch: -8, fov: 78 } },
+      { id: 'nav-dining-master', target: 'master-dress', label: '主卧更衣区', u: 0.0769, v: 0.5892, landingView: { yaw: 336, pitch: -6, fov: 78 } },
     ],
     detailPins: [
       {
@@ -179,8 +180,8 @@ export const ROOMS = [
       {
         id: 'pin-dining-island',
         label: '2.30m 南北向餐岛一体',
-        u: 0.6775,
-        v: 0.5663,
+        u: 0.6597,
+        v: 0.5993,
         category: '洄游社交餐区',
         specs: ['岛台 0.85m×0.85m', '胡桃木餐桌 1.45m×0.85m', '四周过道 ≥ 0.95m'],
         details: [
@@ -230,8 +231,7 @@ export const ROOMS = [
     northOffsetDeg: 90,
     compassSign: 1,
     navHotspots: [
-      { id: 'nav-balcony-living-e', target: 'living', label: '63㎡ 大横厅', u: 0.9024, v: 0.5295 },
-      { id: 'nav-balcony-living-w', target: 'living', label: '沙发背电竞区', u: 0.8225, v: 0.5515 },
+      { id: 'nav-balcony-living', target: 'living', label: '63㎡ 大横厅', u: 0.9433, v: 0.5533, landingView: { yaw: 332, pitch: -6, fov: 78 } },
     ],
     detailPins: [
       {
@@ -321,8 +321,7 @@ export const ROOMS = [
     northOffsetDeg: 90,
     compassSign: 1,
     navHotspots: [
-      { id: 'nav-msleep-dress', target: 'master-dress', label: '更衣梳妆与主卫', u: 0.7142, v: 0.5382 },
-      { id: 'nav-msleep-living', target: 'living', label: '63㎡ 大横厅', u: 0.6554, v: 0.5271 },
+      { id: 'nav-msleep-dress', target: 'master-dress', label: '主卧更衣区', u: 0.6958, v: 0.5632, landingView: { yaw: 288, pitch: -6, fov: 78 } },
     ],
     detailPins: [
       {
@@ -402,36 +401,37 @@ export const ROOMS = [
   },
   {
     id: 'master-dress',
-    name: '更衣梳妆与主卫',
-    shortName: '更衣主卫',
-    area: '北段更衣 + 7.0㎡ 主卫',
-    tagline: '主卧北段 1.92m L 型更衣梳妆闭环 + 7.0㎡ 双台盆明主卫',
-    planSummary: '洗漱、换衣、梳妆、出门一线贯通，早起完全不折返南侧睡眠区。',
+    name: '主卧更衣梳妆',
+    shortName: '更衣梳妆',
+    area: '北段 1.92m 更衣区',
+    tagline: '主卧北段 1.92m L 型更衣梳妆闭环 · 经真实门洞直通明主卫',
+    planSummary: '洗漱、换衣、梳妆、出门一线贯通，早起完全不折返南侧睡眠区；点击门洞箭头直接步入主卫室内。',
     mapPos: { x: 7.24, z: 8.48 },
-    planBounds: { x: 6.72, z: 5.18, w: 3.65, h: 3.7 },
+    planBounds: { x: 6.72, z: 6.98, w: 3.65, h: 1.92 },
     initialView: { yaw: 314, pitch: -6, fov: 78 },
     northOffsetDeg: 90,
     compassSign: 1,
     navHotspots: [
-      { id: 'nav-mdress-sleep', target: 'master-sleep', label: '主卧睡眠区', u: 0.0974, v: 0.5514 },
-      { id: 'nav-mdress-living', target: 'living', label: '63㎡ 大横厅', u: 0.6645, v: 0.5906 },
+      { id: 'nav-mdress-bath', target: 'master-bath', label: '进入主卫', u: 0.805, v: 0.582, landingView: { yaw: 298, pitch: -8, fov: 78 } },
+      { id: 'nav-mdress-sleep', target: 'master-sleep', label: '主卧睡眠区', u: 0.0372, v: 0.5776, landingView: { yaw: 204, pitch: -5, fov: 78 } },
+      { id: 'nav-mdress-dining', target: 'dining', label: '餐厨水吧', u: 0.6645, v: 0.6116, landingView: { yaw: 244, pitch: -6, fov: 76 } },
     ],
     detailPins: [
       {
         id: 'pin-mdress-bath',
         label: '7.0㎡ 双台盆明主卫（试排可选）',
-        u: 0.8076,
-        v: 0.4959,
-        category: '酒店级明卫 · 未决项可选',
-        specs: ['3.75m × 1.85m 明卫', '1.6–1.8m 双台盆试排', '厕位/浴缸/门西移待复尺'],
+        u: 0.7899,
+        v: 0.4516,
+        category: '酒店级明卫 · 试排未决项',
+        specs: ['3.75m × 1.85m 明卫', '1.6–1.8m 双台盆试排', '浴缸/门移/厕位待复尺'],
         details: [
-          '7.0㎡ 东向明主卫配置 1.6m–1.8m 悬空双台盆（双抽拉龙头）配通长除雾补光镜柜，早晚两人同时洗漱互不排队。',
-          '当前模型展示双盆+东独淋+西北厕位试排版；原厕位、是否增设浴缸及北墙主卫门能否西移 20–30cm 均保持可选，待复尺确认立管与墙体后定案。',
+          '点击下方主卫门洞蓝色箭头可直接进入 7.0㎡ 明主卫独立 720° 室内机位，近观双台盆、西北厕位与东侧独淋花洒。',
+          '当前模型展示双盆 + 东独淋 + 西北厕位试排版；原厕位、是否增设浴缸及北墙主卫门能否西移 20–30cm 均保持可选不锁死，待现场复尺立管与墙体后定案。',
           '东侧独立淋浴房配极窄黑框玻璃隔断，东窗通风采光极佳。',
         ],
         pitfalls: [
           '切勿在 7.0㎡ 充裕尺度下仅做单台盆造成早晚抢台面；下单浴室柜前必须按实测排水立管位置复尺。',
-          '复尺阶段同步核验北墙主卫门周边墙体性质，若可向西微移 20–30cm 可进一步拉长东北每日衣柜。',
+          '主卫门西移须先复尺确认墙体性质、门垛宽度与管线，不可假定可拆改或据此提前挪厕。',
         ],
       },
       {
@@ -471,24 +471,109 @@ export const ROOMS = [
     ],
     materials: {
       surfaces: [
-        { item: '主卫墙地砖', spec: '浅暖米色莱姆石质感柔光通铺砖 + 同色哑光防滑淋浴地砖' },
         { item: '更衣区柜体', spec: '哑光暖白无拉手通顶门板 + 深胡桃木开放挂衣区与悬空梳妆台' },
-        { item: '五金玻璃', spec: '极窄哑光黑框门套与淋浴玻璃隔断，通透耐腐蚀' },
+        { item: '地面材质', spec: '与主卧睡眠区同色深胡桃木地板（或柔光大砖待选材阶段定案）' },
+        { item: '五金玻璃', spec: '极窄哑光黑框门套与柔性隔断移门，通透耐腐蚀' },
       ],
       dimensions: [
         '北段更衣梳妆区 1.92m × 3.75m，柜前净通道 1.30–1.35m',
-        '东北每日衣柜 1.75m（西移主卫门后可达 2.0m）× 0.60m，东墙梳妆台 1.05m × 0.48m',
-        '明主卫 3.75m × 1.85m（7.0㎡），双台盆宽 1.6m–1.8m',
+        '东北每日衣柜方案约 1.75m（当前模型净尺约 2.0m）× 0.60m，东墙梳妆台 1.05m × 0.48m',
+        '主卫门洞保持原洞示意，是否微调待现场复尺墙体与管线后决策',
       ],
       furniture: [
-        '1.6–1.8m 双台盆悬空胡桃木浴室柜 + 双抽拉龙头 + 通长除雾镜柜',
         'CRI≥95 补光梳妆圆镜 + 暖白布艺低矮梳妆凳 + 侧墙灯带全身镜',
-        '智能壁挂/落地马桶 + 恒温顶喷手持双功能花洒',
+        '全封闭哑光暖白每日衣柜 + 50–60cm 次净衣开放挂区 + 下置抽拉脏衣篮',
       ],
       pitfalls: [
         '早起「洗漱 → 换衣 → 梳妆 → 出门」全闭环须配合四路独立分控灯光，不惊扰睡眠区。',
-        '主卫排水坡度与壁龛防积水细节须在贴砖交底前明确。',
-        '复尺确认北墙非承重段范围后，再锁定东北每日衣柜最终宽度。',
+        '复尺确认北墙非承重段与管线范围前，不假定主卫门可西移，保持正式方案稳定。',
+      ],
+    },
+  },
+  {
+    id: 'master-bath',
+    name: '明主卫（试排可选）',
+    shortName: '明主卫',
+    area: '7.0㎡',
+    tagline: '1.6m 双台盆试排 + 西北厕位待复尺 + 东侧独淋花洒与东向采光窗',
+    planSummary: '独立 720° 室内机位：近看双盆、西北厕位、东独淋顶喷/手持花洒，经真实门洞返回更衣区；浴缸与门移均保持未决可选。',
+    mapPos: { x: 8.42, z: 6.32 },
+    planBounds: { x: 6.72, z: 5.18, w: 3.65, h: 1.78 },
+    initialView: { yaw: 298, pitch: -8, fov: 78 },
+    northOffsetDeg: 90,
+    compassSign: 1,
+    navHotspots: [
+      { id: 'nav-mbath-dress', target: 'master-dress', label: '返回更衣区', u: 0.373, v: 0.5835, landingView: { yaw: 20, pitch: -6, fov: 78 } },
+    ],
+    detailPins: [
+      {
+        id: 'pin-mbath-vanity',
+        label: '1.6m 双台盆与除雾镜柜（试排）',
+        u: 0.77,
+        v: 0.5504,
+        category: '双人同时洗漱 · 试排可选',
+        specs: ['模型净宽 1.60m × 深 0.49m', '双盆中心距 0.80m', '通长除雾补光镜柜'],
+        details: [
+          '北墙中段试排 1.60m 悬空深胡桃木双台盆浴室柜（双盆中心距 800mm），下方悬空配 3500K 起夜感应灯带，扫地机与拖把易清理。',
+          '上方配双幅除雾补光镜柜与双抽拉龙头，满足早晚两人并排洗漱不排队；双人并排站位身后净余约 600–800mm，抽屉与镜柜门分时开启。',
+          '当前为模型试排版，最终台盆宽度与下水接法须以现场复尺及实测立管位置为准。',
+        ],
+        pitfalls: [
+          '贴砖与包管完成面后须实测净宽，不可将旧图 3752mm 读数硬套进贴砖后约 3490mm 净宽。',
+          '双台盆下水优先做墙排或后置存水弯，确保浴室柜抽屉不与排水管打架。',
+        ],
+      },
+      {
+        id: 'pin-mbath-toilet',
+        label: '西北厕位与原洞开门避让（待复尺）',
+        u: 0.5899,
+        v: 0.6156,
+        category: '厕位试排 · 坑距待核',
+        specs: ['厕宽 380 × 深 680mm 试排', '保留原门洞净宽不缩门', '坑口/立管/门移均待现场复尺'],
+        details: [
+          '当前试排沿北墙西侧布置智能马桶（保留原图马桶方位线索，不提前假定挪坑），坐前留足脚位试排区。',
+          '模型按原洞保留西铰内开门扇（净宽 ≥ 800–820mm，不缩门）；内开全开接近坐姿脚位，建议入厕先关门；门洞是否微调及是否改滑门须待现场确认墙体与管线后再定。',
+        ],
+        pitfalls: [
+          '两份原始户型图均无法精确定位排污坑心，开工前务必实测坑口距西墙、北墙完成面与包管尺寸。',
+          '未复尺确认主卫南墙结构属性与暗管前，不得擅自拆改门垛或依据试排提前下单定制浴室柜。',
+        ],
+      },
+      {
+        id: 'pin-mbath-shower',
+        label: '东侧独立淋浴与双控花洒（浴缸可选）',
+        u: 0.0034,
+        v: 0.4728,
+        category: '干湿分离明卫 · 未定项开放',
+        specs: ['东侧淋浴净宽约 880mm', '南侧近门控温 + 顶喷/手持花洒', '是否放浴缸保持开放未定'],
+        details: [
+          '东侧设极窄黑框玻璃推拉淋浴隔断，内配长条隐形地漏、恒温顶喷与手持花洒；冷热切换开关试排于南墙近入口处，进淋浴前先伸手试温不淋冷头。',
+          '东向保留采光通风明窗（试配磨砂内倒扇兼顾采光与夜间隐私），屏外南墙留干巾挂杆位。',
+          '是否改设浴缸或浴淋合一仍保持开放可选（若同排加 700mm 宽独立浴缸需额外横向尺度，待复尺确认偏好后决定，不在此锁死）。',
+        ],
+        pitfalls: [
+          '淋浴地坪排水坡度与拉槽/长条地漏标高须在贴砖交底前确认，避开东窗活动扇与花洒滑杆干涉。',
+          '东窗实拍原为明窗，选用磨砂玻璃或防水百叶须核验内倒/平开五金净空。',
+        ],
+      },
+    ],
+    materials: {
+      surfaces: [
+        { item: '主卫墙地砖', spec: '浅暖米色莱姆石质感柔光通铺砖 + 淋浴区同色防滑哑光砖' },
+        { item: '浴室柜与镜柜', spec: '深胡桃木防水饰面悬空双盆柜 + 岩板一体/台下盆 + 除雾补光镜柜' },
+        { item: '隔断与五金', spec: '极窄哑光黑框安全钢化玻璃移门 + 恒温顶喷/手持双花洒' },
+      ],
+      dimensions: [
+        '主卫参考面积 7.0㎡（旧图标称 3.75m × 1.85m，当前模型扣墙厚净尺约 3.49m × 1.73m，以现场实测为准）',
+        '试排 1.60m 双台盆 + 东侧约 0.88m 独淋 + 西北厕位；原门洞保持不缩门',
+      ],
+      furniture: [
+        '1.6–1.8m 双台盆悬空浴室柜（双抽拉龙头）+ 通长除雾镜柜',
+        '智能马桶（坑距与朝向待现场实测确认）+ 恒温顶喷/手持花洒',
+      ],
+      pitfalls: [
+        '当前所有主卫洁具均为「试排可选」，浴缸取舍、厕位实坑与门洞是否西移均待现场复尺后拍板。',
+        '提前核验主卫两根排水立管位置与包管厚度，防止挤压双台盆或淋浴净宽。',
       ],
     },
   },
@@ -497,15 +582,15 @@ export const ROOMS = [
     name: '北次卧 B · 书房客卧',
     shortName: '北次卧 B',
     area: '10.7㎡',
-    tagline: '主方案 B2：L 型双电动升降桌 + 1.5m 折叠沙发床 + 通顶换季柜',
-    planSummary: '北东双面采光，平时静音双人书房，留宿 30 秒展平 1.5m×2.0m 客床，100% 可逆。',
+    tagline: '主方案 B2：北/东/南三面采光（南短窗待复尺）+ L 型双升降桌 + 1.5m 折叠沙发床',
+    planSummary: '保留北窗与东窗并还原南墙靠东外露短段外窗，平时静音双人书房，留宿 30 秒展平 1.5m×2.0m 客床，100% 可逆。',
     mapPos: { x: 9.78, z: 4.34 },
     planBounds: { x: 8.48, z: 1.8, w: 3.02, h: 3.25 },
     initialView: { yaw: 278, pitch: -8, fov: 78 },
     northOffsetDeg: 90,
     compassSign: 1,
     navHotspots: [
-      { id: 'nav-bedb-dining', target: 'dining', label: '餐厨水吧', u: 0.5382, v: 0.572 },
+      { id: 'nav-bedb-dining', target: 'dining', label: '餐厨水吧', u: 0.5382, v: 0.5892, landingView: { yaw: 244, pitch: -6, fov: 76 } },
     ],
     detailPins: [
       {
@@ -559,15 +644,30 @@ export const ROOMS = [
           '房门切勿选空心薄门，影响居家办公静音体验。',
         ],
       },
+      {
+        id: 'pin-bedb-southwin',
+        label: '南墙靠东外露短段外窗（示意待复尺）',
+        u: 0.0794,
+        v: 0.4751,
+        category: '三面采光还原 · 尺寸待复尺',
+        specs: ['主卫东外墙以东外露短段', '保留东窗与北窗 · 不占主卫共墙', '宽/台高/分格与开启方向待复尺'],
+        details: [
+          '依实拍与原始户型图还原北次卧 B 南墙靠东（主卫东外墙 x=10.43 以东外露短段）的南向外窗，同时完整保留北窗与东窗，严禁在与主卫共墙段开窗。',
+          '当前净宽、窗台高度与分格按示意建模并明示待现场复尺；实核南墙 1.18m 换季衣柜止于 x=9.69（距南窗洞约 870mm 零冲突），折叠沙发床收起与展平南端均距南墙约 460mm，东南落地灯位于窗侧安全区，不擅改既有设计。',
+        ],
+        pitfalls: [
+          '复尺须确认南窗真实窗宽、台高、分格与开启方向（内平开/内倒），核验窗扇扫弧与东南落地灯及折叠沙发床南端的净距，必要时优先内倒通风或开窗时微移落地灯。',
+        ],
+      },
     ],
     materials: {
       surfaces: [
         { item: '墙顶地面', spec: '暖白哑光乳胶漆 + 深胡桃木温润地板（与主卧材质统一）' },
-        { item: '窗帘与隔音', spec: '北窗柔光白纱帘防反光 + 东窗双层遮光帘 + 隔音实心内开门' },
-        { item: '定制柜体', spec: '南墙西段 1.18m 无拉手哑光暖白通顶换季柜' },
+        { item: '窗帘与隔音', spec: '北窗柔光白纱帘防反光 + 东窗与南短窗按复尺配遮光/柔光帘 + 隔音实心内开门' },
+        { item: '定制柜体', spec: '南墙西段 1.18m 无拉手哑光暖白通顶换季柜（避开南短窗与西南门）' },
       ],
       dimensions: [
-        '房间净尺 3.13m × 3.41m（10.7㎡），北东双面大窗采光',
+        '房间净尺 3.13m × 3.41m（10.7㎡），北窗 + 东窗 + 南墙靠东外露短段外窗（南窗尺寸/台高/分格示意待复尺）',
         'L 型升降桌：北窗主桌 1.65–1.75m × 0.72m，西墙副桌 1.40–1.45m × 0.65m',
         '东南折叠沙发床收起 1.55m × 0.90m / 展开 1.50m × 2.00m；东北窄书架 0.65m × 0.35m',
       ],
@@ -596,7 +696,7 @@ export const ROOMS = [
     northOffsetDeg: 90,
     compassSign: 1,
     navHotspots: [
-      { id: 'nav-beda-dining', target: 'dining', label: '餐厨水吧', u: 0.2294, v: 0.6591 },
+      { id: 'nav-beda-dining', target: 'dining', label: '餐厨水吧', u: 0.2348, v: 0.613, landingView: { yaw: 244, pitch: -6, fov: 76 } },
     ],
     detailPins: [
       {
@@ -684,18 +784,18 @@ export const UI_COPY = {
   planKicker: "意式极简彩平总图 · 上北下南",
   overlayButtonTitle: "查看主卧 120 寸直投光路与北次卧折叠床展开轮廓",
   overlayButtonLabel: "投影 / 客床展开",
-  pinsButtonTitle: "显隐 7 个 720° 全景机位点",
-  spaceBadgeLabel: "7 空间 · 720°",
-  spaceBadgeTitle: "点击展开 7 空间缩略图栏",
+  pinsButtonTitle: "显隐 8 个 720° 全景机位点",
+  spaceBadgeLabel: "8 空间 · 720°",
+  spaceBadgeTitle: "点击展开 8 空间缩略图栏",
   homeButtonTitle: "返回 63㎡ 大横厅主视角",
   homeToast: "已返回 63㎡ 大横厅主视角",
-  roomDockTitle: "全屋 7 大实景空间 · 点击瞬移",
+  roomDockTitle: "全屋 8 大实景空间 · 点击瞬移",
   drawerTitle: "选材与工艺清单",
   drawerSub: "意式极简落地规格与避坑参考",
   budgetTabLabel: "40 万预算速览",
   budgetBreakdownTitle: "分项配置参考（35 万签约口径）",
-  autoTourTitle: "全屋 7 空间自动巡航",
-  autoTourToast: "已开启 7 空间自动巡航导览 · 随时点击接管",
+  autoTourTitle: "全屋 8 空间自动巡航",
+  autoTourToast: "已开启 8 空间自动巡航导览 · 随时点击接管",
   backDocLabel: "返回协同文档 ↩",
   backDocHref: "../",
   snapshotPrefix: "showroom-720",

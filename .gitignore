@@ -37,6 +37,7 @@ Caddyfile
 !public/showroom/assets/pano-balcony.webp
 !public/showroom/assets/pano-master-sleep.webp
 !public/showroom/assets/pano-master-dress.webp
+!public/showroom/assets/pano-master-bath.webp
 !public/showroom/assets/pano-bedroom-b.webp
 !public/showroom/assets/pano-bedroom-a.webp
 !public/showroom/assets/pano-living-hd.webp
@@ -44,6 +45,7 @@ Caddyfile
 !public/showroom/assets/pano-balcony-hd.webp
 !public/showroom/assets/pano-master-sleep-hd.webp
 !public/showroom/assets/pano-master-dress-hd.webp
+!public/showroom/assets/pano-master-bath-hd.webp
 !public/showroom/assets/pano-bedroom-b-hd.webp
 !public/showroom/assets/pano-bedroom-a-hd.webp
 !public/showroom/assets/thumb-living.webp
@@ -51,6 +53,7 @@ Caddyfile
 !public/showroom/assets/thumb-balcony.webp
 !public/showroom/assets/thumb-master-sleep.webp
 !public/showroom/assets/thumb-master-dress.webp
+!public/showroom/assets/thumb-master-bath.webp
 !public/showroom/assets/thumb-bedroom-b.webp
 !public/showroom/assets/thumb-bedroom-a.webp
 *.heic

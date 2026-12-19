@@ -196,6 +196,7 @@ describe('GitHub Pages 加密只读版：产物', () => {
       'bedroom-b.enc.json',
       'dining.enc.json',
       'living.enc.json',
+      'master-bath.enc.json',
       'master-dress.enc.json',
       'master-sleep.enc.json',
     ]);
@@ -238,7 +239,7 @@ describe('GitHub Pages 加密只读版：产物', () => {
     }
 
     expect(showroomDecrypted.format).toBe('renovation-showroom');
-    expect(showroomDecrypted.data.rooms).toHaveLength(7);
+    expect(showroomDecrypted.data.rooms).toHaveLength(8);
     expect(showroomDecrypted.floorplan.walls.length).toBeGreaterThan(20);
     for (const room of showroomDecrypted.data.rooms) {
       expect(showroomDecrypted.assets[room.id].pano).toMatch(/^data:image\/webp;base64,/);
@@ -246,12 +247,12 @@ describe('GitHub Pages 加密只读版：产物', () => {
       expect(showroomDecrypted.hdManifest[room.id]).toBe(`./hd/${room.id}.enc.json`);
     }
 
-    // 验证所有 7 个 8K HD 分片均严格 AES-256-GCM 加密、共享主站 salt 且 IV 互不重复、零原图泄漏
+    // 验证所有 8 个 8K HD 分片均严格 AES-256-GCM 加密、共享主站 salt 且 IV 互不重复、零原图泄漏
     const seenIvs = new Set([envelope.iv, showroomEnvelope.iv]);
     for (const room of showroomDecrypted.data.rooms) {
       const hdText = fs.readFileSync(path.join(outDir, 'showroom', 'hd', `${room.id}.enc.json`), 'utf8');
       expect(hdText).not.toContain('data:image/');
-      expect(hdText).not.toContain('RIFF');
+      expect(hdText).not.toContain('UklGR'); // base64('RIFF') WebP header must never appear in plaintext
       expect(hdText).not.toContain(PASS);
       const hdEnv: Envelope = JSON.parse(hdText);
       expect(Object.keys(hdEnv).sort()).toEqual(['alg', 'ct', 'iter', 'iv', 'kdf', 'salt', 'v']);

@@ -169,11 +169,12 @@ export function createSunlightSim() {
     },
     {
       id: 'bedroom-b-ne',
-      label: '北次卧东/北双窗',
-      shortLabel: '北次卧双窗',
+      label: '北次卧北/东/南三面窗（南窗示意待复尺）',
+      shortLabel: '北次卧三面窗',
       faces: [
         { pos: [11.48, 1.2, 3.35], normal: [1, 0, 0] },
         { pos: [9.98, 1.2, 1.78], normal: [0, 0, -1] },
+        { pos: [10.90, 1.4, 5.05], normal: [0, 0, 1] },
       ],
     },
     {

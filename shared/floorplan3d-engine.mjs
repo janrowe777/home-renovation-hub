@@ -82,7 +82,7 @@ export const INTERIOR_CAMERA_VIEWS = [
     targetPos: [10.18, 1.00, 2.92],
     pinPos: [8.84, 0.14, 4.18],
     fov: 75,
-    note: '退至卧室 B 西南入户门角黄金退距朝东北看：一眼同时收入北+东双面通高大窗与远景、西北角 L 型双电动升降桌与西墙双层展示隔板、东北角窄高书架柜，以及右侧东南角 1.5m 折叠沙发床（支持一键收起/展开 1.5×2.0m 客床，身后南墙西段为通顶换季衣柜）。',
+    note: '退至卧室 B 西南入户门角黄金退距朝东北看：一眼收入北+东大窗及南墙靠东外露短段外窗（不占主卫共墙，尺寸/台高/分格示意待复尺）、西北角 L 型双电动升降桌与西墙双层展示隔板、东北角窄高书架柜，以及右侧东南角 1.5m 折叠沙发床（支持一键收起/展开 1.5×2.0m 客床，身后南墙西段为通顶换季衣柜）。',
   },
   {
     id: 'cam-04',
@@ -162,14 +162,14 @@ export const FLOORPLAN_3D_ROOMS = [
     id: 'bedroom-b', documentRoomId: 'r-bedroom-b',
     label: '卧室 B · 书房+客卧',
     area: '10.7㎡',
-    sub: '双面采光 · 主方案 B2（L 型双升降桌 + 折叠沙发床）',
+    sub: '北/东/南三面采光（南短窗待复尺） · 主方案 B2（L 型双升降桌 + 折叠沙发床）',
     cx: 10.05,
     cz: 3.38,
     x0: 8.43,
     z0: 1.72,
     x1: 11.56,
     z1: 5.13,
-    note: '主方案 B2。北桌目标 1.65–1.75m，模型 1600。南柜目标 1.10–1.25m，模型 1180。折叠沙发床收起对西桌净 1300，未达原设想 1.7m+。先取被、双椅暂靠门外南墙再展床，床架距南柜仅 40。椅脚按直径 440 试排，核实际脚盘与过道。复检北窗水迹、帘轨及升降线缆。',
+    note: '主方案 B2。保留北窗与东窗，并在南墙靠东（主卫外墙 x=10.43 以东外露短段）还原南向外窗（严禁在与主卫共墙段开窗；净宽/台高/分格/开启方向按示意标注，待现场复尺）。北桌目标 1.65–1.75m，模型 1600。南柜目标 1.10–1.25m，模型 1180（止于 x=9.69，距南窗洞约 870mm 零冲突）。折叠沙发床收起对西桌净 1300，未达原设想 1.7m+；收起与展开南端均距南墙约 460mm，东南落地灯位于窗侧安全区，不擅改设计（若南窗内平开，复尺需核窗扇扫弧与落地灯/沙发床净距）。先取被、双椅暂靠门外南墙再展床，床架距南柜仅 40。椅脚按直径 440 试排，核实际脚盘与过道。复检北窗水迹、帘轨及升降线缆。',
   },
   {
     id: 'bedroom-a', documentRoomId: 'r-bedroom-a',
@@ -1094,7 +1094,17 @@ export function mountFloorPlan3D(canvas, options) {
   addWindowPane(11.41, 0.38, 2.46, 11.49, 0.408, 4.30, 'east', true);
   addWall(11.36, 2.46, 11.56, 4.30, 'east', WIN_TOP, WALL_FULL_H);
   addWall(11.36, 4.30, 11.56, 5.13, 'east');
-  addWall(10.23, 4.93, 11.36, 5.13, 'east');
+  // Bedroom B south exposed exterior short segment (strictly east of master-bath shared wall x=10.43; schematic sill/mullion pending on-site re-measurement)
+  addWall(10.23, 4.93, 10.56, 5.13, 'south');
+  addWall(10.56, 4.93, 11.24, 5.13, 'south', 0, 0.86);
+  addWindowPane(10.56, 0.86, 5.00, 11.24, WIN_TOP, 5.06, 'south', false);
+  addWindowPane(10.56, 0.86, 4.99, 10.60, WIN_TOP, 5.07, 'south', true);
+  addWindowPane(11.20, 0.86, 4.99, 11.24, WIN_TOP, 5.07, 'south', true);
+  addWindowPane(10.56, 0.86, 4.99, 11.24, 0.90, 5.07, 'south', true);
+  addWindowPane(10.56, WIN_TOP - 0.04, 4.99, 11.24, WIN_TOP, 5.07, 'south', true);
+  addWindowPane(10.59, 1.48, 4.975, 10.62, 1.60, 4.995, 'south', true); // schematic window handle
+  addWall(10.56, 4.93, 11.24, 5.13, 'south', WIN_TOP, WALL_FULL_H);
+  addWall(11.24, 4.93, 11.36, 5.13, 'south');
   // Delicate sheer white curtains framing Bedroom B's north & east windows (interior/walk)
   var bedBSheerN1 = addBox(wallsGroup, 9.14, 0.04, 1.93, 9.36, WIN_TOP - 0.02, 1.98, mats.sheer, { castShadow: false });
   var bedBSheerN2 = addBox(wallsGroup, 10.60, 0.04, 1.93, 10.80, WIN_TOP - 0.02, 1.98, mats.sheer, { castShadow: false });

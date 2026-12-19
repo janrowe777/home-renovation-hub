@@ -614,18 +614,20 @@ export function mountShowroomApp(appEl, { data, floorplan, assets = null, loadHd
           class: 'hs-pill hs-nav',
           'data-id': nav.id,
           'data-target': nav.target,
+          'aria-label': `前往${nav.label}`,
+          title: `点击进入：${nav.label}`,
           onclick: (e) => {
             e.stopPropagation();
             stopAuto();
             closePinModal();
-            viewer.goToRoom(nav.target);
+            viewer.goToRoom(nav.target, nav.landingView || {});
           },
         },
         h('span', { class: 'hs-nav-label', text: nav.label }),
         h(
           'span',
           { class: 'hs-nav-arrow', 'aria-hidden': 'true' },
-          iconSvg('0 0 18 18', 16, 16, [['path', { d: 'M4.5 11.5L9 7l4.5 4.5' }]], { strokeWidth: 2, linecap: 'round', linejoin: 'round' }),
+          iconSvg('0 0 18 18', 15, 15, [['path', { d: 'M4.5 11.2L9 6.7l4.5 4.5' }]], { strokeWidth: 2.3, linecap: 'round', linejoin: 'round' }),
         ),
       );
       hotspotLayer.appendChild(btn);

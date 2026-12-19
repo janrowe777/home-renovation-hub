@@ -14,7 +14,7 @@ export const FLOOR_ZONES = [
   { id: 'living', roomId: 'living', x0: 2.85, z0: 7.58, x1: 6.68, z1: 11.57, mat: 'tileLight' },
   { id: 'bedroom-d', roomId: 'living', x0: 0.0, z0: 7.58, x1: 2.95, z1: 11.57, mat: 'tileLight' },
   { id: 'balcony', roomId: 'balcony', x0: 0.0, z0: 11.57, x1: 6.68, z1: 13.22, mat: 'tileBalcony' },
-  { id: 'master-bath', roomId: 'master-dress', x0: 6.68, z0: 5.13, x1: 10.43, z1: 6.98, mat: 'tileStone' },
+  { id: 'master-bath', roomId: 'master-bath', x0: 6.68, z0: 5.13, x1: 10.43, z1: 6.98, mat: 'tileStone' },
   { id: 'master-north', roomId: 'master-dress', x0: 6.68, z0: 6.98, x1: 10.43, z1: 8.89, mat: 'walnutPlank' },
   { id: 'master-south', roomId: 'master-sleep', x0: 6.68, z0: 8.89, x1: 10.43, z1: 12.10, mat: 'walnutPlank' },
 ];
@@ -212,6 +212,7 @@ export const FLOORPLAN_DATA = {
     [4.58, 6.22, 0.81],
     [7.08, 7.98, 0.81],
     [9.20, 10.76, 1.81],
+    [10.56, 11.24, 5.04], // 北次卧 B 南墙靠东外露短段外窗（不占主卫共墙，示意待复尺）
     [7.50, 10.38, 12.01],
     [0.18, 6.62, 13.13],
   ],

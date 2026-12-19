@@ -161,47 +161,63 @@ button:focus-visible {
   z-index: 20;
 }
 
-/* 2a. 酷家乐同款空间跳转胶囊 + 柔和脉动上箭头 */
+/* 2a. 酷家乐同款空间跳转胶囊 + 清晰可触控方向箭头（与工艺说明标签明确区分） */
 .hs-nav {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 5px;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 6px 8px;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .hs-nav-label {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 15px;
+  padding: 5px 14px;
   border-radius: 999px;
-  background: rgba(20, 22, 26, 0.72);
+  background: rgba(18, 22, 28, 0.78);
   backdrop-filter: blur(12px) saturate(135%);
   -webkit-backdrop-filter: blur(12px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.30);
+  border: 1px solid rgba(124, 198, 255, 0.45);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
   color: #ffffff;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.hs-nav:hover .hs-nav-label {
-  background: rgba(16, 18, 22, 0.88);
-  border-color: rgba(255, 255, 255, 0.42);
+.hs-nav:hover .hs-nav-label,
+.hs-nav:focus-visible .hs-nav-label {
+  background: rgba(14, 18, 24, 0.92);
+  border-color: rgba(124, 198, 255, 0.85);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.44), 0 0 0 3px rgba(68, 166, 255, 0.22);
 }
 
 .hs-nav-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 18px;
-  color: rgba(255, 255, 255, 0.92);
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.48));
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(56, 152, 245, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42), 0 0 0 4px rgba(56, 152, 245, 0.24);
   animation: hsFloatUp 1.85s ease-in-out infinite;
+}
+
+.hs-nav:hover .hs-nav-arrow {
+  background: rgba(36, 138, 240, 0.98);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.50), 0 0 0 6px rgba(56, 152, 245, 0.34);
 }
 
 @keyframes hsFloatUp {

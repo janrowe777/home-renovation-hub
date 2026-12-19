@@ -77,6 +77,15 @@ export function createMinimap(container, fpData, rooms, { onSelectRoom }) {
     }, gWalls);
   }
 
+  // Crisp exterior window ticks on minimap radar (synced with 2D/3D including Bedroom B south exposed short segment)
+  const gMinimapWins = svgEl('g', { class: 'mm-windows', stroke: '#7CC6FF', 'stroke-width': 1.9, 'stroke-linecap': 'butt' }, svg);
+  for (const [x0, x1, zc] of fpData.windowsH || []) {
+    svgEl('line', { x1: px(x0), y1: pz(zc), x2: px(x1), y2: pz(zc) }, gMinimapWins);
+  }
+  for (const [xc, z0, z1] of fpData.windowsV || []) {
+    svgEl('line', { x1: px(xc), y1: pz(z0), x2: px(xc), y2: pz(z1) }, gMinimapWins);
+  }
+
   svgText(svg, VW - 13, 13, 'N', {
     'font-size': 8.5,
     'font-weight': 600,

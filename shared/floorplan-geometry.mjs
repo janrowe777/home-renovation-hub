@@ -964,6 +964,7 @@ export function createBlueprintSvgElement(doc, opts = {}) {
   drawWindowH(7.08, 7.98, 0.81); // Public bath north window
   drawWindowH(9.20, 10.76, 1.81); // Bedroom B north window
   drawWindowV(11.47, 2.52, 4.18); // Bedroom B east window
+  drawWindowH(10.56, 11.24, 5.04); // Bedroom B south exposed short-segment exterior window (east of master bath, schematic pending re-measurement)
   drawWindowV(10.34, 5.58, 6.60); // Master bath east window
   drawWindowV(10.34, 11.55, 12.02); // Master bay east short corner glass (reveal depth only)
   drawWindowH(7.50, 10.38, 12.01); // Master bay south long window

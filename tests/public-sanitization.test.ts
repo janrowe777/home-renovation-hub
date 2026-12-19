@@ -96,6 +96,7 @@ const ALLOWED_SHOWROOM_ASSETS = new Set([
   'public/showroom/assets/pano-balcony.webp',
   'public/showroom/assets/pano-master-sleep.webp',
   'public/showroom/assets/pano-master-dress.webp',
+  'public/showroom/assets/pano-master-bath.webp',
   'public/showroom/assets/pano-bedroom-b.webp',
   'public/showroom/assets/pano-bedroom-a.webp',
   'public/showroom/assets/pano-living-hd.webp',
@@ -103,6 +104,7 @@ const ALLOWED_SHOWROOM_ASSETS = new Set([
   'public/showroom/assets/pano-balcony-hd.webp',
   'public/showroom/assets/pano-master-sleep-hd.webp',
   'public/showroom/assets/pano-master-dress-hd.webp',
+  'public/showroom/assets/pano-master-bath-hd.webp',
   'public/showroom/assets/pano-bedroom-b-hd.webp',
   'public/showroom/assets/pano-bedroom-a-hd.webp',
   'public/showroom/assets/thumb-living.webp',
@@ -110,6 +112,7 @@ const ALLOWED_SHOWROOM_ASSETS = new Set([
   'public/showroom/assets/thumb-balcony.webp',
   'public/showroom/assets/thumb-master-sleep.webp',
   'public/showroom/assets/thumb-master-dress.webp',
+  'public/showroom/assets/thumb-master-bath.webp',
   'public/showroom/assets/thumb-bedroom-b.webp',
   'public/showroom/assets/thumb-bedroom-a.webp',
 ]);
@@ -219,7 +222,7 @@ describe('公开仓库脱敏', () => {
     expect(hits).toEqual([]);
   });
 
-  it('没有任何私人照片、视频或 PDF 文件，示例图只允许 SVG（仅放行 6 张 AI 意向图与 21 张脱敏 720° 展厅分级图）', () => {
+  it('没有任何私人照片、视频或 PDF 文件，示例图只允许 SVG（仅放行 6 张 AI 意向图与 24 张脱敏 720° 展厅分级图）', () => {
     const allowedMedia = new Set([...ALLOWED_CONCEPT_RENDERS, ...ALLOWED_SHOWROOM_ASSETS]);
     const media = files
       .map(rel)
