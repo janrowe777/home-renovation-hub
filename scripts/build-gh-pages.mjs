@@ -1623,8 +1623,10 @@ function getShowroomEngineBundle() {
 export function buildShowroomPayload() {
   const assetsDir = path.join(REPO_ROOT, 'public', 'showroom', 'assets');
   const assets = {};
+  const hdManifest = {};
   for (const room of SHOWROOM_ROOMS) {
     const panoFile = path.join(assetsDir, `pano-${room.id}.webp`);
+    const panoHdFile = path.join(assetsDir, `pano-${room.id}-hd.webp`);
     const thumbFile = path.join(assetsDir, `thumb-${room.id}.webp`);
     if (!fs.existsSync(panoFile)) throw new Error(`缺少全景图资源：${panoFile}`);
     if (!fs.existsSync(thumbFile)) throw new Error(`缺少缩略图资源：${thumbFile}`);
@@ -1632,6 +1634,9 @@ export function buildShowroomPayload() {
       pano: `data:image/webp;base64,${fs.readFileSync(panoFile).toString('base64')}`,
       thumb: `data:image/webp;base64,${fs.readFileSync(thumbFile).toString('base64')}`,
     };
+    if (fs.existsSync(panoHdFile)) {
+      hdManifest[room.id] = `./hd/${room.id}.enc.json`;
+    }
   }
   return {
     format: 'renovation-showroom',
@@ -1645,7 +1650,35 @@ export function buildShowroomPayload() {
     },
     floorplan: SHOWROOM_FLOORPLAN,
     assets,
+    hdManifest,
   };
+}
+
+/** 为支持高分辨率的设备生成按房间独立加密的 8K HD 密文分片（与主展厅共享 salt，各自独立随机 IV，零明文暴露） */
+export function buildShowroomHdEnvelopes(passcode, opts = {}) {
+  const assetsDir = path.join(REPO_ROOT, 'public', 'showroom', 'assets');
+  const usedIvs = new Set(opts.avoidIvs || []);
+  const out = {};
+  for (const room of SHOWROOM_ROOMS) {
+    const panoHdFile = path.join(assetsDir, `pano-${room.id}-hd.webp`);
+    if (!fs.existsSync(panoHdFile)) continue;
+    const plainObj = {
+      format: 'renovation-showroom-hd',
+      v: 1,
+      roomId: room.id,
+      mime: 'image/webp',
+      dataUrl: `data:image/webp;base64,${fs.readFileSync(panoHdFile).toString('base64')}`,
+    };
+    const plain = JSON.stringify(plainObj);
+    let env = encryptPayload(plain, passcode, { iterations: opts.iterations, salt: opts.salt });
+    while (usedIvs.has(env.iv)) {
+      env = encryptPayload(plain, passcode, { iterations: opts.iterations, salt: opts.salt });
+    }
+    usedIvs.add(env.iv);
+    if (decryptEnvelope(env, passcode) !== plain) throw new Error(`展厅 8K 分片加密自检失败：${room.id}`);
+    out[room.id] = env;
+  }
+  return out;
 }
 
 /* eslint-disable */
@@ -1719,9 +1752,33 @@ function showroomClientApp() {
     msg.textContent = text || '';
   }
 
-  function show(payload) {
+  function makeHdLoader(key, expectedSalt, hdManifest) {
+    if (!hdManifest || typeof hdManifest !== 'object') return null;
+    return async function (roomId) {
+      var rel = hdManifest[roomId];
+      if (!rel || typeof rel !== 'string' || rel.indexOf('./hd/') !== 0) return null;
+      var resp = await fetch(rel, { cache: 'force-cache', credentials: 'same-origin' });
+      if (!resp.ok) return null;
+      var env = await resp.json();
+      if (!env || env.v !== 1 || env.alg !== 'AES-256-GCM' || env.salt !== expectedSalt) return null;
+      var plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(env.iv) }, key, b64ToBytes(env.ct));
+      var item = JSON.parse(new TextDecoder().decode(plain));
+      if (!item || item.format !== 'renovation-showroom-hd' || item.roomId !== roomId || typeof item.dataUrl !== 'string') return null;
+      var comma = item.dataUrl.indexOf(',');
+      if (comma < 0) return null;
+      var binBytes = b64ToBytes(item.dataUrl.slice(comma + 1));
+      var blobUrl = URL.createObjectURL(new Blob([binBytes], { type: item.mime || 'image/webp' }));
+      return {
+        url: blobUrl,
+        revoke: function () { URL.revokeObjectURL(blobUrl); },
+      };
+    };
+  }
+
+  function show(payload, key, expectedSalt) {
     lockEl.classList.add('hidden');
     appEl.classList.remove('hidden');
+    payload.loadHdAsset = makeHdLoader(key, expectedSalt, payload.hdManifest);
     window.__mountShowroomApp(appEl, payload);
   }
 
@@ -1740,7 +1797,7 @@ function showroomClientApp() {
       store('set', JSON.stringify({ salt: env.salt, key: bytesToB64(raw) }));
       setBusy(false);
       input.value = '';
-      show(obj);
+      show(obj, key, env.salt);
     } catch (e) {
       setBusy(false, '口令不对，请再试一次。');
       input.select();
@@ -1755,7 +1812,7 @@ function showroomClientApp() {
       var env = await loadEnvelope();
       if (s.salt !== env.salt) throw new Error('stale');
       var key = await crypto.subtle.importKey('raw', b64ToBytes(s.key), { name: 'AES-GCM' }, false, ['decrypt']);
-      show(await decryptWith(key, env));
+      show(await decryptWith(key, env), key, env.salt);
       return true;
     } catch (e) {
       store('del');
@@ -1924,7 +1981,24 @@ export function build(opts, log = console.log) {
   fs.writeFileSync(path.join(showroomDir, PAYLOAD_FILENAME), showroomEnvelopeText);
   fs.writeFileSync(path.join(showroomDir, 'index.html'), renderShowroomHtml());
 
-  log(`已生成 ${path.relative(process.cwd(), outDir) || '.'}/：index.html、${PAYLOAD_FILENAME}（${formatBytes(envelopeText.length)}）、showroom/index.html、showroom/${PAYLOAD_FILENAME}（${formatBytes(showroomEnvelopeText.length)}）、finance/index.html、.nojekyll`);
+  const showroomHdEnvelopes = buildShowroomHdEnvelopes(opts.passcode, {
+    iterations: opts.iterations,
+    salt: envelope.salt,
+    avoidIvs: [envelope.iv, showroomEnvelope.iv],
+  });
+  const showroomHdIds = Object.keys(showroomHdEnvelopes);
+  let showroomHdTotalBytes = 0;
+  if (showroomHdIds.length > 0) {
+    const hdDir = path.join(showroomDir, 'hd');
+    fs.mkdirSync(hdDir, { recursive: true });
+    for (const rid of showroomHdIds) {
+      const txt = JSON.stringify(showroomHdEnvelopes[rid]);
+      showroomHdTotalBytes += txt.length;
+      fs.writeFileSync(path.join(hdDir, `${rid}.enc.json`), txt);
+    }
+  }
+
+  log(`已生成 ${path.relative(process.cwd(), outDir) || '.'}/：index.html、${PAYLOAD_FILENAME}（${formatBytes(envelopeText.length)}）、showroom/index.html、showroom/${PAYLOAD_FILENAME}（${formatBytes(showroomEnvelopeText.length)}，另含 ${showroomHdIds.length} 个加密 8K 分片共 ${formatBytes(showroomHdTotalBytes)}）、finance/index.html、.nojekyll`);
   log(`  图片打包 ${stats.images} 张（${formatBytes(stats.imageBytes)}）；超过 ${opts.maxImageKb ?? DEFAULT_MAX_IMAGE_KB} KB 跳过 ${stats.skippedLarge} 张；视频 ${stats.skippedVideo} 个只列名字；找不到 ${stats.unavailable} 个；未打包的私密/合同文件 ${stats.excludedFiles} 个`);
   log(`  房间 ${payload.rooms.length} 个、系统 ${payload.systems.length} 项、待办 ${payload.todos.length} 条、记录 ${payload.records.length} 条${opts.includePrivate ? '（含私密内容）' : '（仅公开内容）'}`);
   if (envelopeText.length > 25 * 1024 * 1024) log('  提示：载荷超过 25 MB，手机打开会比较慢，可以调小 --max-image-kb。');

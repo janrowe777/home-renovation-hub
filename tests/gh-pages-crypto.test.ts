@@ -186,10 +186,19 @@ afterAll(() => {
 });
 
 describe('GitHub Pages 加密只读版：产物', () => {
-  it('只输出 index.html、payload.enc.json、.nojekyll、加密 finance/ 以及加密 showroom/', () => {
+  it('只输出 index.html、payload.enc.json、.nojekyll、加密 finance/ 以及加密 showroom/（含加密 8K 分片 hd/）', () => {
     expect(fs.readdirSync(outDir).sort()).toEqual(['.nojekyll', 'finance', 'index.html', 'payload.enc.json', 'showroom']);
     expect(fs.readdirSync(path.join(outDir, 'finance')).sort()).toEqual(['index.html']);
-    expect(fs.readdirSync(path.join(outDir, 'showroom')).sort()).toEqual(['index.html', 'payload.enc.json']);
+    expect(fs.readdirSync(path.join(outDir, 'showroom')).sort()).toEqual(['hd', 'index.html', 'payload.enc.json']);
+    expect(fs.readdirSync(path.join(outDir, 'showroom', 'hd')).sort()).toEqual([
+      'balcony.enc.json',
+      'bedroom-a.enc.json',
+      'bedroom-b.enc.json',
+      'dining.enc.json',
+      'living.enc.json',
+      'master-dress.enc.json',
+      'master-sleep.enc.json',
+    ]);
   });
 
   it('showroom/index.html 与 showroom/payload.enc.json 严格加密、共享主站 salt 且独立 IV、零明文泄漏', async () => {
@@ -234,7 +243,31 @@ describe('GitHub Pages 加密只读版：产物', () => {
     for (const room of showroomDecrypted.data.rooms) {
       expect(showroomDecrypted.assets[room.id].pano).toMatch(/^data:image\/webp;base64,/);
       expect(showroomDecrypted.assets[room.id].thumb).toMatch(/^data:image\/webp;base64,/);
+      expect(showroomDecrypted.hdManifest[room.id]).toBe(`./hd/${room.id}.enc.json`);
     }
+
+    // 验证所有 7 个 8K HD 分片均严格 AES-256-GCM 加密、共享主站 salt 且 IV 互不重复、零原图泄漏
+    const seenIvs = new Set([envelope.iv, showroomEnvelope.iv]);
+    for (const room of showroomDecrypted.data.rooms) {
+      const hdText = fs.readFileSync(path.join(outDir, 'showroom', 'hd', `${room.id}.enc.json`), 'utf8');
+      expect(hdText).not.toContain('data:image/');
+      expect(hdText).not.toContain('RIFF');
+      expect(hdText).not.toContain(PASS);
+      const hdEnv: Envelope = JSON.parse(hdText);
+      expect(Object.keys(hdEnv).sort()).toEqual(['alg', 'ct', 'iter', 'iv', 'kdf', 'salt', 'v']);
+      expect(hdEnv.salt).toBe(envelope.salt);
+      expect(seenIvs.has(hdEnv.iv)).toBe(false);
+      seenIvs.add(hdEnv.iv);
+      const hdPlain = JSON.parse(await browserDecrypt(hdEnv, PASS));
+      expect(hdPlain.format).toBe('renovation-showroom-hd');
+      expect(hdPlain.roomId).toBe(room.id);
+      expect(hdPlain.dataUrl).toMatch(/^data:image\/webp;base64,/);
+      const rawWebp = Buffer.from(hdPlain.dataUrl.split(',')[1], 'base64');
+      expect(rawWebp.subarray(0, 4).toString('ascii')).toBe('RIFF');
+      expect(rawWebp.subarray(8, 12).toString('ascii')).toBe('WEBP');
+    }
+    const sampleHdEnv: Envelope = JSON.parse(fs.readFileSync(path.join(outDir, 'showroom', 'hd', 'living.enc.json'), 'utf8'));
+    await expect(browserDecrypt(sampleHdEnv, 'wrong passcode 0000')).rejects.toThrow();
 
     await expect(browserDecrypt(showroomEnvelope, 'wrong passcode 0000')).rejects.toThrow();
     const tampered = Buffer.from(showroomEnvelope.ct, 'base64');

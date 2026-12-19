@@ -160,11 +160,14 @@ function buildStageDom(appEl, ui, firstRoom) {
     ),
   );
 
-  const backDocLink = h(
-    'a',
-    { id: 'btn-back-doc', class: 'back-doc-pill', href: ui.backDocHref || '../', title: '返回协同文档主页面' },
-    h('span', { text: ui.backDocLabel || '返回协同文档 ↩' }),
-  );
+  const isStandaloneFile = typeof window !== 'undefined' && window.location && window.location.protocol === 'file:';
+  const backDocLink = isStandaloneFile
+    ? null
+    : h(
+        'a',
+        { id: 'btn-back-doc', class: 'back-doc-pill', href: ui.backDocHref || '../', title: '返回协同文档主页面' },
+        h('span', { text: ui.backDocLabel || '返回协同文档 ↩' }),
+      );
 
   const topRightControls = h(
     'div',
@@ -445,7 +448,7 @@ function buildStageDom(appEl, ui, firstRoom) {
   );
 }
 
-export function mountShowroomApp(appEl, { data, floorplan, assets = null }) {
+export function mountShowroomApp(appEl, { data, floorplan, assets = null, loadHdAsset = null }) {
   const ROOMS = data.rooms;
   const ROOM_MAP = Object.fromEntries(ROOMS.map((r) => [r.id, r]));
   const BUDGET_SUMMARY = data.budgetSummary;
@@ -544,7 +547,7 @@ export function mountShowroomApp(appEl, { data, floorplan, assets = null }) {
 
   const viewer = createPanoViewer(
     panoCanvasWrap,
-    { rooms: ROOMS, roomMap: ROOM_MAP, assets },
+    { rooms: ROOMS, roomMap: ROOM_MAP, assets, loadHdAsset },
     {
       onCameraChange: ({ bearing, hFov }) => {
         minimap.updateRadar(bearing, hFov);

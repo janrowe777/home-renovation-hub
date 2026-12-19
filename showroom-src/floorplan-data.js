@@ -57,7 +57,7 @@ export const WALLS = [
 ];
 
 export const FLOORPLAN_DATA = {
-  minimap: { scale: 14.2, ox: 24, oy: 16, vw: 212, vh: 220, initBearing: 60, initHFov: 96 },
+  minimap: { scale: 14.2, ox: 24, oy: 16, vw: 212, vh: 220, initBearing: 62, initHFov: 102 },
   plan2d: { scale: 52, ox: 190, oy: 86, vw: 980, vh: 860 },
   floorZones: FLOOR_ZONES,
   walls: WALLS,

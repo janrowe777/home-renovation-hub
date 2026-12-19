@@ -307,24 +307,24 @@ function paintWalnutFluted(size) {
   const { canvas: bumpCanvas, ctx: bctx } = bumpPair;
   const rand = createSeededRandom(4177);
 
-  const slats = 16;
+  const slats = 12;
   const slatW = size / slats;
 
   for (let i = 0; i < slats; i++) {
     const x0 = i * slatW;
     const toneShift = (rand() - 0.5) * 14;
-    const baseR = Math.round(128 + toneShift);
-    const baseG = Math.round(95 + toneShift * 0.8);
-    const baseB = Math.round(69 + toneShift * 0.6);
+    const baseR = Math.round(112 + toneShift);
+    const baseG = Math.round(80 + toneShift * 0.78);
+    const baseB = Math.round(57 + toneShift * 0.58);
 
-    // Fluted 3D slat shading gradient across width (rich warm walnut, never black)
+    // Warm satin walnut slat shading (natural wood variation, never harsh barcode stripes)
     const grad = ctx.createLinearGradient(x0, 0, x0 + slatW, 0);
-    grad.addColorStop(0.0, '#3D2A1C');
-    grad.addColorStop(0.14, `rgb(${baseR - 16},${baseG - 12},${baseB - 8})`);
-    grad.addColorStop(0.45, `rgb(${baseR + 20},${baseG + 16},${baseB + 12})`);
-    grad.addColorStop(0.78, `rgb(${baseR - 4},${baseG - 3},${baseB - 2})`);
-    grad.addColorStop(0.92, '#4A3323');
-    grad.addColorStop(1.0, '#352418');
+    grad.addColorStop(0.0, '#3B281B');
+    grad.addColorStop(0.11, `rgb(${baseR - 14},${baseG - 10},${baseB - 7})`);
+    grad.addColorStop(0.42, `rgb(${baseR + 12},${baseG + 9},${baseB + 6})`);
+    grad.addColorStop(0.84, `rgb(${baseR - 4},${baseG - 3},${baseB - 2})`);
+    grad.addColorStop(0.93, '#473020');
+    grad.addColorStop(1.0, '#362418');
     ctx.fillStyle = grad;
     ctx.fillRect(x0, 0, slatW, size);
 

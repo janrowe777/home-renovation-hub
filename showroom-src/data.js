@@ -37,22 +37,22 @@ export const ROOMS = [
     area: '63.0㎡',
     tagline: '客厅 39.2㎡ + 沙发背电竞区 12.2㎡ + 南阳台 11.6㎡ 完全贯通',
     planSummary: '85 寸嵌入式电视墙、2.5m 沙发背双人电竞桌与 6.68m 全景采光一体化展开。',
-    mapPos: { x: 3.45, z: 11.08 },
+    mapPos: { x: 2.42, z: 11.42 },
     planBounds: { x: 0.2, z: 7.6, w: 6.45, h: 4.0 },
-    initialView: { yaw: 330, pitch: -5, fov: 74 },
+    initialView: { yaw: 332, pitch: -6, fov: 78 },
     northOffsetDeg: 90,
     compassSign: 1,
     navHotspots: [
-      { id: 'nav-living-dining', target: 'dining', label: '餐厨水吧', u: 0.8004, v: 0.5161 },
-      { id: 'nav-living-master', target: 'master-sleep', label: '主卧套房', u: 0.8677, v: 0.5199 },
-      { id: 'nav-living-balcony', target: 'balcony', label: '封后南阳台', u: 0.1901, v: 0.5923 },
+      { id: 'nav-living-dining', target: 'dining', label: '餐厨水吧', u: 0.8193, v: 0.5259 },
+      { id: 'nav-living-master', target: 'master-sleep', label: '主卧套房', u: 0.8821, v: 0.5221 },
+      { id: 'nav-living-balcony', target: 'balcony', label: '封后南阳台', u: 0.1739, v: 0.6816 },
     ],
     detailPins: [
       {
         id: 'pin-living-tv',
         label: '电视背景与悬浮地台',
-        u: 0.9277,
-        v: 0.5286,
+        u: 0.9336,
+        v: 0.4743,
         category: '公区主视觉',
         specs: ['85 寸嵌入式哑光黑框', '悬浮地台宽 2.90m', '两侧深胡桃木竖向格栅'],
         details: [
@@ -68,8 +68,8 @@ export const ROOMS = [
       {
         id: 'pin-living-esports',
         label: '沙发背 2.5m 电竞桌',
-        u: 0.6754,
-        v: 0.5975,
+        u: 0.769,
+        v: 0.5328,
         category: '办公与电竞',
         specs: ['桌面 2.50m × 0.80m', '双路超六类网口', '紧贴沙发背洄游动线'],
         details: [
@@ -85,8 +85,8 @@ export const ROOMS = [
       {
         id: 'pin-living-cabinet',
         label: '西墙 3.68m 通顶柜',
-        u: 0.5816,
-        v: 0.503,
+        u: 0.632,
+        v: 0.4926,
         category: '全屋收纳中枢',
         specs: ['通顶宽 3.68m × 深 0.52m', '中段胡桃木开放展示格', '3500K 感应层板灯'],
         details: [
@@ -131,22 +131,22 @@ export const ROOMS = [
     area: '厨房 6.8㎡ + 餐厅',
     tagline: '西墙 2.11m 咖啡水吧 + 2.30m 餐岛一体 + 三联动高低台面中厨',
     planSummary: '179cm 烹饪高低台面搭配 159cm 顺手咖啡水吧，洄游过道 ≥ 0.95m。',
-    mapPos: { x: 6.02, z: 7.05 },
+    mapPos: { x: 6.12, z: 7.22 },
     planBounds: { x: 2.9, z: 0.8, w: 3.8, h: 6.4 },
-    initialView: { yaw: 248, pitch: -6, fov: 72 },
+    initialView: { yaw: 244, pitch: -6, fov: 76 },
     northOffsetDeg: 90,
     compassSign: 1,
     navHotspots: [
-      { id: 'nav-dining-living', target: 'living', label: '63㎡ 大横厅', u: 0.3313, v: 0.5326 },
-      { id: 'nav-dining-gyma', target: 'bedroom-a', label: '力量健身房', u: 0.6557, v: 0.5187 },
-      { id: 'nav-dining-studyb', target: 'bedroom-b', label: '北次卧书房', u: 0.8567, v: 0.5213 },
+      { id: 'nav-dining-living', target: 'living', label: '63㎡ 大横厅', u: 0.3504, v: 0.5408 },
+      { id: 'nav-dining-gyma', target: 'bedroom-a', label: '力量健身房', u: 0.6561, v: 0.5241 },
+      { id: 'nav-dining-studyb', target: 'bedroom-b', label: '北次卧书房', u: 0.8493, v: 0.5281 },
     ],
     detailPins: [
       {
         id: 'pin-dining-coffee',
         label: '西墙咖啡水吧（避让健身房门）',
-        u: 0.6072,
-        v: 0.5334,
+        u: 0.6106,
+        v: 0.5106,
         category: '高频咖啡角',
         specs: ['目标 2.11m / 模型退让试排 1.34m', '台面高 85–86cm · 中空 55–60cm', '独立 4㎡ 专线 + 直饮管待复尺'],
         details: [
@@ -162,8 +162,8 @@ export const ROOMS = [
       {
         id: 'pin-dining-kitchen',
         label: '179cm 中厨高低台面',
-        u: 0.7239,
-        v: 0.5155,
+        u: 0.7185,
+        v: 0.4612,
         category: '人体工学厨房',
         specs: ['洗切高区 93–95cm', '灶台低区 84–85cm（东/西灶可选）', '极窄黑框三联动移门'],
         details: [
@@ -179,8 +179,8 @@ export const ROOMS = [
       {
         id: 'pin-dining-island',
         label: '2.30m 南北向餐岛一体',
-        u: 0.6669,
-        v: 0.6047,
+        u: 0.6775,
+        v: 0.5663,
         category: '洄游社交餐区',
         specs: ['岛台 0.85m×0.85m', '胡桃木餐桌 1.45m×0.85m', '四周过道 ≥ 0.95m'],
         details: [
@@ -224,21 +224,21 @@ export const ROOMS = [
     area: '11.6㎡',
     tagline: '6.68m × 1.65m 三段式：西端家政 + 朝东跑步机 + 东端玻璃猫房',
     planSummary: '高透断桥铝封窗纳入公区，家务洗烘、有氧看电视与独立宠物角各得其所。',
-    mapPos: { x: 3.98, z: 12.42 },
+    mapPos: { x: 1.38, z: 11.78 },
     planBounds: { x: 0.1, z: 11.55, w: 6.55, h: 1.65 },
-    initialView: { yaw: 356, pitch: -4, fov: 74 },
+    initialView: { yaw: 356, pitch: -7, fov: 78 },
     northOffsetDeg: 90,
     compassSign: 1,
     navHotspots: [
-      { id: 'nav-balcony-living-e', target: 'living', label: '63㎡ 大横厅', u: 0.7871, v: 0.5285 },
-      { id: 'nav-balcony-living-w', target: 'living', label: '沙发背电竞区', u: 0.6659, v: 0.5376 },
+      { id: 'nav-balcony-living-e', target: 'living', label: '63㎡ 大横厅', u: 0.9024, v: 0.5295 },
+      { id: 'nav-balcony-living-w', target: 'living', label: '沙发背电竞区', u: 0.8225, v: 0.5515 },
     ],
     detailPins: [
       {
         id: 'pin-balcony-utility',
         label: '西端一体家政与扫地机',
-        u: 0.5081,
-        v: 0.5363,
+        u: 0.3844,
+        v: 0.5981,
         category: '家务自动化',
         specs: ['宽 1.30m × 深 1.65m', '叠放洗烘防晒门', '悬空 18–20cm 扫地机基站'],
         details: [
@@ -254,8 +254,8 @@ export const ROOMS = [
       {
         id: 'pin-balcony-treadmill',
         label: '朝东跑步机看大电视',
-        u: 0.5178,
-        v: 0.6763,
+        u: 0.0463,
+        v: 0.5343,
         category: '有氧运动区',
         specs: ['落位 x≈1.75–3.65m', '视距 3.4–3.8m 直对 85 寸电视', '专用强电 + 减振静音垫'],
         details: [
@@ -271,8 +271,8 @@ export const ROOMS = [
       {
         id: 'pin-balcony-catroom',
         label: '东端极简玻璃猫房',
-        u: 0.9871,
-        v: 0.5225,
+        u: 0.0138,
+        v: 0.4852,
         category: '控味控毛独立角',
         specs: ['约 1.20m × 1.65m', '顶地预埋玻璃槽', '独立静音换气扇 + ≥3 插座'],
         details: [
@@ -315,21 +315,21 @@ export const ROOMS = [
     area: '19.2㎡ 套间',
     tagline: '方案 B 零衣柜睡眠区 + 西墙真隔音正投 + 东墙 1.6m 纯白直投',
     planSummary: '南段彻底零衣柜留白约 1.60m，100% 可逆；南向长窗配东侧窗洞内短转角玻璃，台前沿平直，投影东墙连续直抵窗边。',
-    mapPos: { x: 9.52, z: 11.12 },
+    mapPos: { x: 9.68, z: 10.95 },
     planBounds: { x: 6.72, z: 8.9, w: 3.65, h: 3.15 },
-    initialView: { yaw: 224, pitch: -6, fov: 74 },
+    initialView: { yaw: 204, pitch: -5, fov: 78 },
     northOffsetDeg: 90,
     compassSign: 1,
     navHotspots: [
-      { id: 'nav-msleep-dress', target: 'master-dress', label: '更衣梳妆与主卫', u: 0.7193, v: 0.5277 },
-      { id: 'nav-msleep-living', target: 'living', label: '63㎡ 大横厅', u: 0.677, v: 0.5372 },
+      { id: 'nav-msleep-dress', target: 'master-dress', label: '更衣梳妆与主卫', u: 0.7142, v: 0.5382 },
+      { id: 'nav-msleep-living', target: 'living', label: '63㎡ 大横厅', u: 0.6554, v: 0.5271 },
     ],
     detailPins: [
       {
         id: 'pin-msleep-projector',
         label: '西墙真隔音与正投投影',
-        u: 0.548,
-        v: 0.4124,
+        u: 0.5374,
+        v: 0.3914,
         category: '静谧影音睡眠',
         specs: ['5–7cm 隔音墙构造', '居中 2.1–2.2m 预埋位', '投距 3.4–3.5m 投 100–120 寸'],
         details: [
@@ -345,8 +345,8 @@ export const ROOMS = [
       {
         id: 'pin-msleep-wall',
         label: '东墙 1.6m 连续纯白直投墙',
-        u: 0.8495,
-        v: 0.5213,
+        u: 0.8445,
+        v: 0.4934,
         category: '零衣柜可逆布局',
         specs: ['床尾净宽约 1.60m', '高平整度哑光暖白漆', '100% 灵活可逆'],
         details: [
@@ -362,8 +362,8 @@ export const ROOMS = [
       {
         id: 'pin-msleep-bay',
         label: '南向长窗 · 东侧短转角窗',
-        u: 0.3221,
-        v: 0.6528,
+        u: 0.3464,
+        v: 0.5789,
         category: '南向采光与实拍护栏保留',
         specs: ['台前沿平直 · 东墙直抵窗边', '保留实拍横档与黑色护栏', '精确分格/进深/可拆性待复尺'],
         details: [
@@ -407,21 +407,21 @@ export const ROOMS = [
     area: '北段更衣 + 7.0㎡ 主卫',
     tagline: '主卧北段 1.92m L 型更衣梳妆闭环 + 7.0㎡ 双台盆明主卫',
     planSummary: '洗漱、换衣、梳妆、出门一线贯通，早起完全不折返南侧睡眠区。',
-    mapPos: { x: 7.62, z: 8.62 },
+    mapPos: { x: 7.24, z: 8.48 },
     planBounds: { x: 6.72, z: 5.18, w: 3.65, h: 3.7 },
-    initialView: { yaw: 320, pitch: -5, fov: 76 },
+    initialView: { yaw: 314, pitch: -6, fov: 78 },
     northOffsetDeg: 90,
     compassSign: 1,
     navHotspots: [
-      { id: 'nav-mdress-sleep', target: 'master-sleep', label: '主卧睡眠区', u: 0.102, v: 0.5567 },
-      { id: 'nav-mdress-living', target: 'living', label: '63㎡ 大横厅', u: 0.636, v: 0.5529 },
+      { id: 'nav-mdress-sleep', target: 'master-sleep', label: '主卧睡眠区', u: 0.0974, v: 0.5514 },
+      { id: 'nav-mdress-living', target: 'living', label: '63㎡ 大横厅', u: 0.6645, v: 0.5906 },
     ],
     detailPins: [
       {
         id: 'pin-mdress-bath',
         label: '7.0㎡ 双台盆明主卫（试排可选）',
-        u: 0.7605,
-        v: 0.5366,
+        u: 0.8076,
+        v: 0.4959,
         category: '酒店级明卫 · 未决项可选',
         specs: ['3.75m × 1.85m 明卫', '1.6–1.8m 双台盆试排', '厕位/浴缸/门西移待复尺'],
         details: [
@@ -437,8 +437,8 @@ export const ROOMS = [
       {
         id: 'pin-mdress-wardrobe',
         label: 'L 型每日衣柜与次净衣区',
-        u: 0.9213,
-        v: 0.4869,
+        u: 0.9384,
+        v: 0.451,
         category: '零打扰更衣区',
         specs: ['1.75–2.0m 通顶每日柜', '50–60cm 次净衣挂区', '柜前 1.30–1.35m 净通道'],
         details: [
@@ -454,8 +454,8 @@ export const ROOMS = [
       {
         id: 'pin-mdress-vanity',
         label: '东墙悬空梳妆台',
-        u: 0.9753,
-        v: 0.5399,
+        u: 0.9863,
+        v: 0.5148,
         category: '高效梳妆角',
         specs: ['1.05m × 0.48m 悬空台', 'CRI≥95 高显色补光镜', '上方到顶吊柜扩充收纳'],
         details: [
@@ -499,20 +499,20 @@ export const ROOMS = [
     area: '10.7㎡',
     tagline: '主方案 B2：L 型双电动升降桌 + 1.5m 折叠沙发床 + 通顶换季柜',
     planSummary: '北东双面采光，平时静音双人书房，留宿 30 秒展平 1.5m×2.0m 客床，100% 可逆。',
-    mapPos: { x: 8.96, z: 4.18 },
+    mapPos: { x: 9.78, z: 4.34 },
     planBounds: { x: 8.48, z: 1.8, w: 3.02, h: 3.25 },
-    initialView: { yaw: 318, pitch: -6, fov: 75 },
+    initialView: { yaw: 278, pitch: -8, fov: 78 },
     northOffsetDeg: 90,
     compassSign: 1,
     navHotspots: [
-      { id: 'nav-bedb-dining', target: 'dining', label: '餐厨水吧', u: 0.5494, v: 0.6296 },
+      { id: 'nav-bedb-dining', target: 'dining', label: '餐厨水吧', u: 0.5382, v: 0.572 },
     ],
     detailPins: [
       {
         id: 'pin-bedb-desks',
         label: 'L 型双电动升降桌',
-        u: 0.7916,
-        v: 0.5837,
+        u: 0.7333,
+        v: 0.5144,
         category: '静音双核书房',
         specs: ['北窗主桌 1.65–1.75m', '西墙副桌 1.40–1.45m', '双联强电 + 双超六类网口'],
         details: [
@@ -528,8 +528,8 @@ export const ROOMS = [
       {
         id: 'pin-bedb-sofabed',
         label: '1.5m 折叠沙发床',
-        u: 0.9604,
-        v: 0.6253,
+        u: 0.9152,
+        v: 0.6295,
         category: '100% 灵活可逆客卧',
         specs: ['收起深 0.90m 释出 1.7m+ 空地', '30 秒展平 1.5m×2.0m 客床', '展平与门扇/柜体零碰撞'],
         details: [
@@ -545,8 +545,8 @@ export const ROOMS = [
       {
         id: 'pin-bedb-wardrobe',
         label: '南墙 1.18m 通顶换季柜',
-        u: 0.1878,
-        v: 0.5087,
+        u: 0.4588,
+        v: 0.4684,
         category: '二级换季收纳',
         specs: ['宽 1.10–1.25m × 深 0.58m', '避开西南门开启半径', '承接主卧换季大衣冬被'],
         details: [
@@ -590,20 +590,20 @@ export const ROOMS = [
     area: '10.4㎡',
     tagline: '紧凑深蹲架 + 胡桃木洞洞板 + 灯带整墙镜 + 移动触控跟练屏',
     planSummary: '西北角远离主卧静区，全屋高密度减振地垫，零不可逆木作保留改回卧室弹性。',
-    mapPos: { x: 3.48, z: 2.74 },
+    mapPos: { x: 3.46, z: 3.16 },
     planBounds: { x: 1.25, z: 0.12, w: 2.8, h: 3.25 },
-    initialView: { yaw: 236, pitch: -5, fov: 76 },
+    initialView: { yaw: 244, pitch: -7, fov: 78 },
     northOffsetDeg: 90,
     compassSign: 1,
     navHotspots: [
-      { id: 'nav-beda-dining', target: 'dining', label: '餐厨水吧', u: 0.2327, v: 0.6222 },
+      { id: 'nav-beda-dining', target: 'dining', label: '餐厨水吧', u: 0.2294, v: 0.6591 },
     ],
     detailPins: [
       {
         id: 'pin-beda-rack',
         label: '紧凑深蹲架与减振地垫',
-        u: 0.6758,
-        v: 0.5635,
+        u: 0.6862,
+        v: 0.4341,
         category: '核心力量区',
         specs: ['3.00m × 3.44m 完整净高', '高密度橡胶减振地垫', '紧凑深蹲架 + 卧推凳 + 哑铃架'],
         details: [
@@ -619,8 +619,8 @@ export const ROOMS = [
       {
         id: 'pin-beda-pegboard',
         label: '胡桃木配件洞洞板',
-        u: 0.5152,
-        v: 0.5319,
+        u: 0.5469,
+        v: 0.4668,
         category: '器械收纳美学',
         specs: ['深胡桃木实木洞洞板', '弹力带 / 把手 / 壶铃上墙', '风格与全屋统一'],
         details: [
@@ -635,8 +635,8 @@ export const ROOMS = [
       {
         id: 'pin-beda-mirror',
         label: '整墙镜与移动跟练屏',
-        u: 0.8231,
-        v: 0.5509,
+        u: 0.8,
+        v: 0.4706,
         category: '动作矫正与智能跟练',
         specs: ['灯带防爆整墙大镜', '天猫精灵闺蜜机停靠位', '距地 30cm 开关插座 + 独立网口'],
         details: [

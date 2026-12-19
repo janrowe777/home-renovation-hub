@@ -715,6 +715,158 @@ export function mountFloorPlan3D(canvas, options) {
     return mesh;
   }
 
+  // Helper: softly beveled architectural furniture box (catches realistic edge highlights, zero sharp CG corners)
+  function addBeveledBox(parent, x0, y0, z0, x1, y1, z1, mat, bevel, opts) {
+    var o = opts || {};
+    var w = Math.max(0.008, Math.abs(x1 - x0));
+    var h = Math.max(0.008, Math.abs(y1 - y0));
+    var d = Math.max(0.008, Math.abs(z1 - z0));
+    var r = Math.min(bevel || 0.008, w * 0.28, h * 0.35, d * 0.28);
+    var geo = new THREE.BoxGeometry(w, h, d, 6, 4, 6);
+    var pos = geo.attributes.position;
+    var hw = w * 0.5 - r;
+    var hh = h * 0.5 - r;
+    var hd = d * 0.5 - r;
+    for (var i = 0; i < pos.count; i++) {
+      var px = pos.getX(i);
+      var py = pos.getY(i);
+      var pz = pos.getZ(i);
+      var cx = Math.max(-hw, Math.min(hw, px));
+      var cy = Math.max(-hh, Math.min(hh, py));
+      var cz = Math.max(-hd, Math.min(hd, pz));
+      var dx = px - cx;
+      var dy = py - cy;
+      var dz = pz - cz;
+      var len = Math.hypot(dx, dy, dz);
+      if (len > 1e-6) {
+        pos.setXYZ(i, cx + (dx / len) * r, cy + (dy / len) * r, cz + (dz / len) * r);
+      }
+    }
+    geo.computeVertexNormals();
+    var mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set((x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5);
+    mesh.castShadow = o.castShadow !== undefined ? o.castShadow : !mat.transparent;
+    mesh.receiveShadow = o.receiveShadow !== undefined ? o.receiveShadow : true;
+    parent.add(mesh);
+    return mesh;
+  }
+
+  // Helper: organic sculpted soft-body cushion / pillow / duvet with smooth loft, rounded seams & gentle fabric folds
+  function addSoftCushion(parent, x0, y0, z0, x1, y1, z1, mat, opts) {
+    var o = opts || {};
+    var w = Math.max(0.02, Math.abs(x1 - x0));
+    var h = Math.max(0.02, Math.abs(y1 - y0));
+    var d = Math.max(0.02, Math.abs(z1 - z0));
+    var segX = o.segX || Math.min(18, Math.max(8, Math.round(w * 12)));
+    var segY = o.segY || Math.min(10, Math.max(5, Math.round(h * 24)));
+    var segZ = o.segZ || Math.min(18, Math.max(8, Math.round(d * 12)));
+    var geo = new THREE.BoxGeometry(w, h, d, segX, segY, segZ);
+    var pos = geo.attributes.position;
+    var hw = w * 0.5;
+    var hh = h * 0.5;
+    var hd = d * 0.5;
+    var roundness = o.roundness !== undefined ? o.roundness : 0.42;
+    var loft = o.loft !== undefined ? o.loft : 0.20;
+    var pinch = o.pinch !== undefined ? o.pinch : 0.0;
+    var foldAmp = o.foldAmp !== undefined ? o.foldAmp : 0.0;
+    var foldFreq = o.foldFreq !== undefined ? o.foldFreq : 3.2;
+    var power = o.power !== undefined ? o.power : 2.6;
+    var flatBottom = o.flatBottom !== undefined ? o.flatBottom : true;
+
+    for (var i = 0; i < pos.count; i++) {
+      var nx = pos.getX(i) / hw;
+      var ny = pos.getY(i) / hh;
+      var nz = pos.getZ(i) / hd;
+
+      // Smooth superellipsoid rounding toward soft cushion contour
+      var rNorm = Math.pow(
+        Math.pow(Math.abs(nx), power) + Math.pow(Math.abs(ny), power) + Math.pow(Math.abs(nz), power),
+        1 / power,
+      );
+      var blend = roundness * (1 - 1 / Math.max(1, rNorm));
+      var sx = nx * (1 - blend);
+      var sy = ny * (1 - blend * (flatBottom && ny < 0 ? 0.32 : 0.92));
+      var sz = nz * (1 - blend);
+
+      // Center pillow puff / loft on top & upright face
+      var radial2 = Math.min(1, sx * sx + sz * sz);
+      var dome = Math.max(0, 1 - radial2);
+      if (sy > -0.15) {
+        sy += dome * loft * (0.45 + 0.55 * Math.max(0, sy));
+      }
+
+      // Pinched edge seam for throw pillows & sleeping pillows
+      if (pinch > 0) {
+        var edgeFactor = Math.max(0, 1 - Math.abs(sy) * 2.2);
+        var cornerFactor = Math.pow(Math.abs(sx * sz), 0.7);
+        sy *= 1 - pinch * 0.35 * cornerFactor;
+        sx *= 1 + pinch * 0.06 * edgeFactor * cornerFactor;
+        sz *= 1 + pinch * 0.06 * edgeFactor * cornerFactor;
+      }
+
+      // Subtle organic cloth folds (duvets, blankets, bay cushions)
+      if (foldAmp > 0 && sy > -0.25) {
+        var w1 = Math.sin(sx * foldFreq * Math.PI + sz * 1.4) * Math.cos(sz * (foldFreq * 0.7) * Math.PI - sx * 0.9);
+        var w2 = Math.sin((sx + sz) * foldFreq * 1.8) * 0.45;
+        var edgeFade = Math.max(0, 1 - Math.pow(Math.max(Math.abs(sx), Math.abs(sz)), 4));
+        sy += (w1 + w2) * foldAmp * edgeFade;
+      }
+
+      // Keep bottom grounded cleanly so cushions never hover
+      if (flatBottom && sy < -1.0) sy = -1.0;
+
+      pos.setXYZ(i, sx * hw, sy * hh, sz * hd);
+    }
+    geo.computeVertexNormals();
+    var mesh = new THREE.Mesh(geo, mat);
+    var cx = (x0 + x1) * 0.5;
+    var cy = (y0 + y1) * 0.5;
+    var cz = (z0 + z1) * 0.5;
+    if (o.rotY) {
+      var pivX = o.pivX !== undefined ? o.pivX : cx;
+      var pivZ = o.pivZ !== undefined ? o.pivZ : cz;
+      var g = new THREE.Group();
+      g.position.set(pivX, 0, pivZ);
+      g.rotation.y = -o.rotY;
+      mesh.position.set(cx - pivX, cy, cz - pivZ);
+      g.add(mesh);
+      parent.add(g);
+    } else {
+      mesh.position.set(cx, cy, cz);
+      parent.add(mesh);
+    }
+    mesh.castShadow = o.castShadow !== undefined ? o.castShadow : true;
+    mesh.receiveShadow = o.receiveShadow !== undefined ? o.receiveShadow : true;
+    return mesh;
+  }
+
+  // Helper: lathed stoneware ceramic dinner plate with real rim thickness, concave well & foot ring
+  function addCeramicPlate(parent, x, y, z, radius, mat) {
+    var r = radius || 0.115;
+    var pts = [
+      new THREE.Vector2(0.0, 0.002),
+      new THREE.Vector2(r * 0.56, 0.002),
+      new THREE.Vector2(r * 0.60, 0.000),
+      new THREE.Vector2(r * 0.65, 0.000),
+      new THREE.Vector2(r * 0.72, 0.005),
+      new THREE.Vector2(r * 0.94, 0.015),
+      new THREE.Vector2(r * 1.00, 0.022),
+      new THREE.Vector2(r * 0.98, 0.024),
+      new THREE.Vector2(r * 0.90, 0.022),
+      new THREE.Vector2(r * 0.72, 0.012),
+      new THREE.Vector2(r * 0.56, 0.007),
+      new THREE.Vector2(0.0, 0.006),
+    ];
+    var geo = new THREE.LatheGeometry(pts, 28);
+    geo.computeVertexNormals();
+    var mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
+
   // Helper: add a smart-cutaway wall segment (scales smoothly from y=0 upwards)
   function addWall(x0, z0, x1, z1, side, y0, y1, mat) {
     var bottom = y0 !== undefined ? y0 : 0;
@@ -763,31 +915,89 @@ export function mountFloorPlan3D(canvas, options) {
     return mesh;
   }
 
-  // Sculptural multi-leaf indoor potted plant (fiddle-leaf fig / monstera)
+  // Sculptural botanical potted plant (rimmed stoneware planter + branching stems + arched cupped fiddle-leaf blades)
   function addPottedPlant(parent, x, z, scale) {
     var s = scale || 1.0;
     var g = new THREE.Group();
     g.position.set(x, 0.01, z);
-    // Ceramic pot + soil
-    addCyl(g, 0, 0.16 * s, 0, 0.17 * s, 0.13 * s, 0.32 * s, mats.planter, 18, true);
-    addCyl(g, 0, 0.31 * s, 0, 0.155 * s, 0.155 * s, 0.02 * s, mats.soil, 14, false);
-    // Main woody stems
-    addCyl(g, 0, 0.54 * s, 0, 0.015 * s, 0.022 * s, 0.52 * s, mats.walnutDark, 8, true);
-    var leafGeo = new THREE.SphereGeometry(0.16 * s, 10, 8);
-    leafGeo.scale(1.15, 0.14, 0.72);
+    // Rimmed lathed stoneware ceramic planter (real wall thickness & subtle organic taper)
+    var potPts = [
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.128 * s, 0.0),
+      new THREE.Vector2(0.148 * s, 0.07 * s),
+      new THREE.Vector2(0.168 * s, 0.24 * s),
+      new THREE.Vector2(0.172 * s, 0.315 * s),
+      new THREE.Vector2(0.164 * s, 0.326 * s),
+      new THREE.Vector2(0.148 * s, 0.324 * s),
+      new THREE.Vector2(0.144 * s, 0.285 * s),
+      new THREE.Vector2(0.0, 0.285 * s),
+    ];
+    var potMesh = new THREE.Mesh(new THREE.LatheGeometry(potPts, 24), mats.planter);
+    potMesh.castShadow = true;
+    potMesh.receiveShadow = true;
+    g.add(potMesh);
+    // Mound of dark organic soil
+    addCyl(g, 0, 0.295 * s, 0, 0.146 * s, 0.148 * s, 0.022 * s, mats.soil, 16, false);
+    // Multi-stem branching woody trunks
+    var stems = [
+      { bx: 0.0, bz: 0.0, tx: 0.02 * s, tz: -0.01 * s, h: 0.68 * s, rTop: 0.011 * s, rBot: 0.020 * s },
+      { bx: -0.02 * s, bz: 0.015 * s, tx: -0.10 * s, tz: 0.08 * s, h: 0.56 * s, rTop: 0.008 * s, rBot: 0.015 * s },
+      { bx: 0.018 * s, bz: -0.015 * s, tx: 0.11 * s, tz: -0.07 * s, h: 0.60 * s, rTop: 0.008 * s, rBot: 0.015 * s },
+    ];
+    for (var sti = 0; sti < stems.length; sti++) {
+      var st = stems[sti];
+      var curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(st.bx, 0.29 * s, st.bz),
+        new THREE.Vector3((st.bx + st.tx) * 0.48, (0.29 + st.h * 0.45) * s, (st.bz + st.tz) * 0.48),
+        new THREE.Vector3(st.tx, (0.29 + st.h) * s, st.tz),
+      ]);
+      var stemMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 10, st.rBot * 0.72, 7, false), mats.walnutDark);
+      stemMesh.castShadow = true;
+      stemMesh.receiveShadow = true;
+      g.add(stemMesh);
+    }
+    // Arched, slightly cupped organic fiddle-leaf blade geometry (NOT flat triangles or squashed balls!)
+    function buildCurvedLeafGeo(len, wid) {
+      var lg = new THREE.PlaneGeometry(len, wid, 8, 5);
+      lg.rotateX(-Math.PI * 0.5);
+      lg.translate(len * 0.5, 0, 0);
+      var lp = lg.attributes.position;
+      for (var i = 0; i < lp.count; i++) {
+        var u = Math.max(0, Math.min(1, lp.getX(i) / len)); // 0 at petiole base -> 1 at leaf tip
+        var v = Math.max(-1, Math.min(1, lp.getZ(i) / (wid * 0.5))); // -1..1 across blade width
+        // Fiddle-leaf silhouette: slender petiole pinch -> lush rounded mid/upper lobe -> soft point
+        var outline = Math.sin(Math.pow(Math.max(0.001, u), 0.72) * Math.PI);
+        var waist = 1.0 - 0.14 * Math.exp(-Math.pow((u - 0.34) / 0.16, 2));
+        var zOut = v * (wid * 0.5) * outline * waist;
+        // Graceful longitudinal arch (rises from stem, droops gently toward tip)
+        var arch = Math.sin(u * Math.PI * 0.85) * (len * 0.16) - Math.pow(u, 2.2) * (len * 0.14);
+        // Subtle transverse cupping + midrib valley + natural organic margin wave
+        var cup = Math.abs(v) * Math.abs(v) * (wid * 0.12) * outline;
+        var ruffle = Math.sin(u * Math.PI * 4.0) * (Math.abs(v) * 0.007 * s);
+        lp.setXYZ(i, u * len, arch + cup + ruffle, zOut);
+      }
+      lg.computeVertexNormals();
+      return lg;
+    }
+    var leafGeoLg = buildCurvedLeafGeo(0.27 * s, 0.175 * s);
+    var leafGeoSm = buildCurvedLeafGeo(0.20 * s, 0.135 * s);
     var layers = [
-      { y: 0.48, r: 0.16, n: 5, tilt: 0.55 },
-      { y: 0.68, r: 0.18, n: 6, tilt: 0.42 },
-      { y: 0.88, r: 0.13, n: 5, tilt: 0.28 },
-      { y: 1.02, r: 0.07, n: 3, tilt: 0.16 },
+      { y: 0.44, r: 0.05, n: 5, pitch: -0.22, big: true },
+      { y: 0.60, r: 0.06, n: 6, pitch: -0.06, big: true },
+      { y: 0.76, r: 0.05, n: 6, pitch: 0.14, big: true },
+      { y: 0.90, r: 0.04, n: 5, pitch: 0.34, big: false },
+      { y: 1.00, r: 0.02, n: 4, pitch: 0.56, big: false },
     ];
     for (var li = 0; li < layers.length; li++) {
       var ly = layers[li];
       for (var k = 0; k < ly.n; k++) {
-        var ang = (k / ly.n) * Math.PI * 2 + li * 0.75;
-        var leaf = new THREE.Mesh(leafGeo, (k + li) % 2 === 0 ? mats.leafDark : mats.leafLight);
+        var ang = (k / ly.n) * Math.PI * 2 + li * 0.92;
+        var leaf = new THREE.Mesh(ly.big ? leafGeoLg : leafGeoSm, (k + li) % 2 === 0 ? mats.leafDark : mats.leafLight);
         leaf.position.set(Math.cos(ang) * ly.r * s, ly.y * s, Math.sin(ang) * ly.r * s);
-        leaf.rotation.set(Math.sin(ang) * ly.tilt, -ang, -Math.cos(ang) * ly.tilt);
+        leaf.rotation.order = 'YXZ';
+        leaf.rotation.y = -ang;
+        leaf.rotation.z = ly.pitch + ((k % 3) - 1) * 0.08;
+        leaf.rotation.x = ((k % 2 === 0 ? 1 : -1) * 0.14);
         leaf.castShadow = true;
         leaf.receiveShadow = true;
         g.add(leaf);
@@ -1101,9 +1311,9 @@ export function mountFloorPlan3D(canvas, options) {
   addCutawayBox(furnitureGroup, 6.555, 0.02, 8.05, 6.615, 2.77, 11.15, mats.creamCab, 'interior');
   addCutawayBox(furnitureGroup, 6.495, 0.02, 8.08, 6.550, 2.77, 8.85, mats.walnutFluted, 'interior');
   addCutawayBox(furnitureGroup, 6.495, 0.02, 10.45, 6.550, 2.77, 11.12, mats.walnutFluted, 'interior');
-  addBox(furnitureGroup, 6.14, 0.20, 8.15, 6.54, 0.36, 11.05, mats.darkMetal);
+  addBeveledBox(furnitureGroup, 6.14, 0.20, 8.15, 6.54, 0.36, 11.05, mats.darkMetal, 0.008);
   addBox(furnitureGroup, 6.18, 0.172, 8.20, 6.51, 0.196, 11.00, mats.ledWarm, { castShadow: false });
-  addBox(furnitureGroup, 6.45, 0.68, 8.68, 6.52, 1.70, 10.56, mats.frameBlack);
+  addBeveledBox(furnitureGroup, 6.45, 0.68, 8.68, 6.52, 1.70, 10.56, mats.frameBlack, 0.006);
   addBox(furnitureGroup, 6.438, 0.71, 8.71, 6.446, 1.67, 10.53, display('landscape'), { castShadow: false });
 
   // Woven living area rug
@@ -1118,32 +1328,32 @@ export function mountFloorPlan3D(canvas, options) {
   for (var sli = 0; sli < sofaLegs.length; sli++) {
     addCyl(furnitureGroup, sofaLegs[sli][0], 0.075, sofaLegs[sli][1], 0.016, 0.012, 0.14, mats.frameBlack, 10, true);
   }
-  addBox(furnitureGroup, 3.04, 0.14, 8.18, 4.04, 0.20, 10.82, mats.walnutDark); // sleek thin floating platform
-  addBox(furnitureGroup, 3.264, 0.204, 8.364, 4.04, 0.40, 9.11, mats.sofaMain);
-  addBox(furnitureGroup, 3.264, 0.204, 9.13, 4.04, 0.40, 9.87, mats.sofaMain);
-  addBox(furnitureGroup, 3.264, 0.204, 9.89, 4.04, 0.40, 10.636, mats.sofaMain);
-  addBox(furnitureGroup, 3.02, 0.204, 8.18, 3.26, 0.74, 10.82, mats.sofaBack); // sleek low backrest
-  addBox(furnitureGroup, 3.264, 0.204, 8.18, 4.00, 0.56, 8.36, mats.sofaBack); // slim north arm
-  addBox(furnitureGroup, 3.264, 0.204, 10.64, 4.00, 0.56, 10.82, mats.sofaBack); // slim south arm
-  // Back cushions + terracotta & sage accent throw pillows
-  addBox(furnitureGroup, 3.268, 0.404, 8.44, 3.43, 0.70, 9.10, mats.pillowCream);
-  addBox(furnitureGroup, 3.268, 0.404, 9.16, 3.43, 0.70, 9.84, mats.pillowCream);
-  addBox(furnitureGroup, 3.268, 0.404, 9.90, 3.43, 0.70, 10.56, mats.pillowCream);
-  addBox(furnitureGroup, 3.44, 0.404, 8.48, 3.60, 0.66, 8.86, mats.pillowTerra, { rotY: 0.28, pivX: 3.52, pivZ: 8.67 });
-  addBox(furnitureGroup, 3.44, 0.404, 10.14, 3.60, 0.66, 10.52, mats.pillowSage, { rotY: -0.25, pivX: 3.52, pivZ: 10.33 });
+  addBeveledBox(furnitureGroup, 3.04, 0.14, 8.18, 4.04, 0.20, 10.82, mats.walnutDark, 0.008); // sleek thin floating platform
+  addSoftCushion(furnitureGroup, 3.264, 0.204, 8.364, 4.04, 0.40, 9.11, mats.sofaMain, { roundness: 0.36, loft: 0.12, foldAmp: 0.018 });
+  addSoftCushion(furnitureGroup, 3.264, 0.204, 9.13, 4.04, 0.40, 9.87, mats.sofaMain, { roundness: 0.36, loft: 0.12, foldAmp: 0.018 });
+  addSoftCushion(furnitureGroup, 3.264, 0.204, 9.89, 4.04, 0.40, 10.636, mats.sofaMain, { roundness: 0.36, loft: 0.12, foldAmp: 0.018 });
+  addSoftCushion(furnitureGroup, 3.02, 0.204, 8.18, 3.26, 0.74, 10.82, mats.sofaBack, { roundness: 0.28, loft: 0.06 }); // sleek low backrest
+  addSoftCushion(furnitureGroup, 3.264, 0.204, 8.18, 4.00, 0.56, 8.36, mats.sofaBack, { roundness: 0.28, loft: 0.06 }); // slim north arm
+  addSoftCushion(furnitureGroup, 3.264, 0.204, 10.64, 4.00, 0.56, 10.82, mats.sofaBack, { roundness: 0.28, loft: 0.06 }); // slim south arm
+  // Sculpted puffed back cushions + terracotta & sage accent throw pillows
+  addSoftCushion(furnitureGroup, 3.268, 0.404, 8.44, 3.45, 0.71, 9.10, mats.pillowCream, { roundness: 0.50, loft: 0.16, pinch: 0.35, foldAmp: 0.025, flatBottom: false });
+  addSoftCushion(furnitureGroup, 3.268, 0.404, 9.16, 3.45, 0.71, 9.84, mats.pillowCream, { roundness: 0.50, loft: 0.16, pinch: 0.35, foldAmp: 0.025, flatBottom: false });
+  addSoftCushion(furnitureGroup, 3.268, 0.404, 9.90, 3.45, 0.71, 10.56, mats.pillowCream, { roundness: 0.50, loft: 0.16, pinch: 0.35, foldAmp: 0.025, flatBottom: false });
+  addSoftCushion(furnitureGroup, 3.44, 0.404, 8.48, 3.60, 0.67, 8.86, mats.pillowTerra, { rotY: 0.28, pivX: 3.52, pivZ: 8.67, roundness: 0.58, loft: 0.18, pinch: 0.55, foldAmp: 0.03, flatBottom: false });
+  addSoftCushion(furnitureGroup, 3.44, 0.404, 10.14, 3.60, 0.67, 10.52, mats.pillowSage, { rotY: -0.25, pivX: 3.52, pivZ: 10.33, roundness: 0.58, loft: 0.18, pinch: 0.55, foldAmp: 0.03, flatBottom: false });
 
   // Sleek slender-pedestal dual round travertine & walnut coffee tables + ceramic vase & art books
-  addCyl(furnitureGroup, 5.06, 0.24, 9.42, 0.42, 0.42, 0.032, mats.stoneTable, 28, true);
-  addCyl(furnitureGroup, 5.06, 0.12, 9.42, 0.11, 0.14, 0.22, mats.walnutDark, 20, true);
-  addCyl(furnitureGroup, 4.80, 0.30, 9.96, 0.24, 0.24, 0.026, mats.walnut, 24, true);
-  addCyl(furnitureGroup, 4.80, 0.15, 9.96, 0.045, 0.06, 0.28, mats.frameBlack, 14, true);
+  addCyl(furnitureGroup, 5.06, 0.24, 9.42, 0.42, 0.42, 0.032, mats.stoneTable, 32, true);
+  addCyl(furnitureGroup, 5.06, 0.12, 9.42, 0.11, 0.14, 0.22, mats.walnutDark, 24, true);
+  addCyl(furnitureGroup, 4.80, 0.30, 9.96, 0.24, 0.24, 0.026, mats.walnut, 28, true);
+  addCyl(furnitureGroup, 4.80, 0.15, 9.96, 0.045, 0.06, 0.28, mats.frameBlack, 16, true);
   // Vase + art book on coffee table
-  addCyl(furnitureGroup, 5.14, 0.34, 9.34, 0.038, 0.062, 0.17, mats.ceramic, 16, true);
-  addBox(furnitureGroup, 4.84, 0.258, 9.38, 5.05, 0.282, 9.56, mats.pillowTerra);
-  addBox(furnitureGroup, 4.86, 0.284, 9.40, 5.03, 0.302, 9.54, mats.creamCab);
+  addCyl(furnitureGroup, 5.14, 0.34, 9.34, 0.038, 0.062, 0.17, mats.ceramic, 20, true);
+  addBeveledBox(furnitureGroup, 4.84, 0.258, 9.38, 5.05, 0.282, 9.56, mats.pillowTerra, 0.004);
+  addBeveledBox(furnitureGroup, 4.86, 0.284, 9.40, 5.03, 0.302, 9.54, mats.creamCab, 0.004);
 
   // Behind-sofa 2.5m Slender Floating Walnut Dual-Monitor Gaming Desk (thin 4cm slab + open slim metal legs!)
-  addBox(furnitureGroup, 2.20, 0.71, 8.24, 3.00, 0.75, 10.76, mats.walnut);
+  addBeveledBox(furnitureGroup, 2.20, 0.71, 8.24, 3.00, 0.75, 10.76, mats.walnut, 0.008);
   // Open slim architectural U-frame metal legs (strictly non-overlapping bottom bars)
   addBox(furnitureGroup, 2.28, 0.02, 8.32, 2.315, 0.708, 8.355, mats.frameBlack);
   addBox(furnitureGroup, 2.90, 0.02, 8.32, 2.935, 0.708, 8.355, mats.frameBlack);
@@ -1165,15 +1375,15 @@ export function mountFloorPlan3D(canvas, options) {
   addCyl(furnitureGroup, 2.68, 0.766, 9.48, 0.06, 0.07, 0.025, mats.frameBlack, 14, false);
   addCyl(furnitureGroup, 2.68, 0.95, 9.48, 0.010, 0.010, 0.35, mats.brass, 10, false);
   addCyl(furnitureGroup, 2.68, 1.12, 9.48, 0.10, 0.12, 0.09, mats.lampShade, 16, false);
-  // 2 Slim Ergonomic chairs (light warm-grey minimalist back option for bright airy Bedroom B!)
+  // 2 Slim Ergonomic chairs (softly rounded seat & curved ergonomic backrest!)
   function addErgoChair(cx, cz, facingAngle, lightTone) {
     var cg = new THREE.Group();
     cg.position.set(cx, 0.01, cz);
     cg.rotation.y = facingAngle;
-    addCyl(cg, 0, 0.04, 0, 0.22, 0.22, 0.025, lightTone ? mats.chrome : mats.darkMetal, 10, false);
-    addCyl(cg, 0, 0.23, 0, 0.022, 0.026, 0.36, mats.chrome, 10, false);
-    addBox(cg, -0.20, 0.42, -0.19, 0.20, 0.46, 0.19, mats.sofaMain);
-    addBox(cg, -0.18, 0.50, -0.215, 0.18, 0.90, -0.175, lightTone ? mats.sofaBack : mats.frameBlack);
+    addCyl(cg, 0, 0.04, 0, 0.22, 0.22, 0.025, lightTone ? mats.chrome : mats.darkMetal, 16, true);
+    addCyl(cg, 0, 0.23, 0, 0.022, 0.026, 0.36, mats.chrome, 12, true);
+    addSoftCushion(cg, -0.20, 0.42, -0.19, 0.20, 0.468, 0.19, mats.sofaMain, { roundness: 0.45, loft: 0.12 });
+    addSoftCushion(cg, -0.18, 0.49, -0.22, 0.18, 0.90, -0.172, lightTone ? mats.sofaBack : mats.frameBlack, { roundness: 0.42, loft: 0.10, flatBottom: false });
     furnitureGroup.add(cg);
     return cg;
   }
@@ -1246,9 +1456,9 @@ export function mountFloorPlan3D(canvas, options) {
   // Center Island (0.85m x 0.85m, fluted dark walnut + slim veined marble waterfall top, strictly non-overlapping!)
   addBox(furnitureGroup, 4.72, 0.02, 4.56, 5.49, 0.088, 5.35, mats.walnutDark);
   addBox(furnitureGroup, 4.704, 0.09, 4.52, 5.53, 0.828, 5.37, mats.walnutFluted);
-  // Slim waterfall marble top & side edge (flush join without overlap)
-  addBox(furnitureGroup, 4.66, 0.832, 4.50, 5.55, 0.87, 5.39, mats.marbleTop);
-  addBox(furnitureGroup, 4.66, 0.04, 4.50, 4.70, 0.828, 5.39, mats.marbleTop);
+  // Slim waterfall marble top & side edge (beveled architectural edges without overlap)
+  addBeveledBox(furnitureGroup, 4.66, 0.832, 4.50, 5.55, 0.87, 5.39, mats.marbleTop, 0.006);
+  addBeveledBox(furnitureGroup, 4.66, 0.04, 4.50, 4.70, 0.828, 5.39, mats.marbleTop, 0.005);
   const ovenDoor = new THREE.Group();
   ovenDoor.position.set(4.84, 0.24, 4.50);
   ovenDoor.userData.kitchen = 'oven';
@@ -1272,8 +1482,8 @@ export function mountFloorPlan3D(canvas, options) {
     furnitureGroup.add(fSphere);
   }
 
-  // 1.45m Slender Solid Walnut Dining Table (4cm ultra-slim tabletop + light open dual-blade legs!) + 4 Airy Italian Dining Chairs
-  addBox(furnitureGroup, 4.68, 0.715, 5.37, 5.53, 0.755, 6.82, mats.walnut);
+  // 1.45m Slender Solid Walnut Dining Table (4cm ultra-slim beveled tabletop + light open dual-blade legs!) + 4 Airy Italian Dining Chairs
+  addBeveledBox(furnitureGroup, 4.68, 0.715, 5.37, 5.53, 0.755, 6.82, mats.walnut, 0.008);
   // Open slender double-leg architecture (reveals light tiled floor underneath)
   addBox(furnitureGroup, 4.84, 0.02, 6.62, 4.90, 0.715, 6.70, mats.walnutDark);
   addBox(furnitureGroup, 5.31, 0.02, 6.62, 5.37, 0.715, 6.70, mats.walnutDark);
@@ -1281,23 +1491,23 @@ export function mountFloorPlan3D(canvas, options) {
   var dChairsZ = [5.56, 6.22];
   for (var dci = 0; dci < dChairsZ.length; dci++) {
     var czC = dChairsZ[dci];
-    // West chair (slender tapered legs + thin cushion + airy open-frame Italian upper backrest)
-    addBox(furnitureGroup, 4.26, 0.43, czC + 0.02, 4.63, 0.468, czC + 0.40, mats.sofaMain);
-    addBox(furnitureGroup, 4.24, 0.64, czC + 0.03, 4.28, 0.80, czC + 0.39, mats.walnut); // open upper curved-feel rail
+    // West chair (slender tapered legs + softly rounded cushion + beveled walnut backrest)
+    addSoftCushion(furnitureGroup, 4.26, 0.43, czC + 0.02, 4.63, 0.472, czC + 0.40, mats.sofaMain, { roundness: 0.42, loft: 0.12 });
+    addBeveledBox(furnitureGroup, 4.24, 0.64, czC + 0.03, 4.28, 0.80, czC + 0.39, mats.walnut, 0.009);
     addCyl(furnitureGroup, 4.27, 0.39, czC + 0.05, 0.013, 0.014, 0.74, mats.walnutDark, 10, true);
     addCyl(furnitureGroup, 4.27, 0.39, czC + 0.37, 0.013, 0.014, 0.74, mats.walnutDark, 10, true);
     addCyl(furnitureGroup, 4.60, 0.22, czC + 0.05, 0.013, 0.012, 0.42, mats.walnutDark, 10, true);
     addCyl(furnitureGroup, 4.60, 0.22, czC + 0.37, 0.013, 0.012, 0.42, mats.walnutDark, 10, true);
     // East chair
-    addBox(furnitureGroup, 5.58, 0.43, czC + 0.02, 5.95, 0.468, czC + 0.40, mats.sofaMain);
-    addBox(furnitureGroup, 5.93, 0.64, czC + 0.03, 5.97, 0.80, czC + 0.39, mats.walnut);
+    addSoftCushion(furnitureGroup, 5.58, 0.43, czC + 0.02, 5.95, 0.472, czC + 0.40, mats.sofaMain, { roundness: 0.42, loft: 0.12 });
+    addBeveledBox(furnitureGroup, 5.93, 0.64, czC + 0.03, 5.97, 0.80, czC + 0.39, mats.walnut, 0.009);
     addCyl(furnitureGroup, 5.94, 0.39, czC + 0.05, 0.013, 0.014, 0.74, mats.walnutDark, 10, true);
     addCyl(furnitureGroup, 5.94, 0.39, czC + 0.37, 0.013, 0.014, 0.74, mats.walnutDark, 10, true);
     addCyl(furnitureGroup, 5.61, 0.22, czC + 0.05, 0.013, 0.012, 0.42, mats.walnutDark, 10, true);
     addCyl(furnitureGroup, 5.61, 0.22, czC + 0.37, 0.013, 0.012, 0.42, mats.walnutDark, 10, true);
-    // Ceramic plates on dining table
-    addCyl(furnitureGroup, 4.90, 0.764, czC + 0.21, 0.105, 0.085, 0.014, mats.ceramic, 16, false);
-    addCyl(furnitureGroup, 5.31, 0.764, czC + 0.21, 0.105, 0.085, 0.014, mats.ceramic, 16, false);
+    // Sculpted lathed stoneware dinner plates (real rim thickness, recessed well & foot ring)
+    addCeramicPlate(furnitureGroup, 4.90, 0.755, czC + 0.21, 0.112, mats.ceramic);
+    addCeramicPlate(furnitureGroup, 5.31, 0.755, czC + 0.21, 0.112, mats.ceramic);
   }
 
   // --- 5.3 中厨 6.8㎡：高低台厨房（93–95 / 84–85cm）+ 大单槽抽拉龙头 + 双灶 + 7 字型烟机 + 冰箱 ---
@@ -1365,7 +1575,7 @@ export function mountFloorPlan3D(canvas, options) {
   addBox(furnitureGroup, 9.26, 0.02, 2.02, 9.31, 0.045, 2.48, mats.darkMetal);
   addBox(furnitureGroup, 10.58, 0.046, 2.22, 10.63, 0.718, 2.27, mats.darkMetal);
   addBox(furnitureGroup, 10.58, 0.02, 2.02, 10.63, 0.045, 2.48, mats.darkMetal);
-  addBox(furnitureGroup, 9.15, 0.72, 1.924, 10.75, 0.752, 2.58, mats.creamCab); // 北窗主升降桌（1.65–1.75m）
+  addBeveledBox(furnitureGroup, 9.15, 0.72, 1.924, 10.75, 0.752, 2.58, mats.creamCab, 0.007); // 北窗主升降桌（1.65–1.75m）
   addBox(furnitureGroup, 9.52, 0.756, 2.22, 10.36, 0.766, 2.50, mats.walnut);
   addBox(furnitureGroup, 9.50, 0.87, 2.02, 10.38, 1.24, 2.06, mats.frameBlack);
   addBox(furnitureGroup, 9.53, 0.89, 2.064, 10.35, 1.22, 2.072, display('STUDIO'), { castShadow: false });
@@ -1378,7 +1588,7 @@ export function mountFloorPlan3D(canvas, options) {
   addBox(furnitureGroup, 8.62, 0.02, 2.06, 9.04, 0.045, 2.11, mats.darkMetal);
   addBox(furnitureGroup, 8.80, 0.046, 3.14, 8.85, 0.718, 3.19, mats.darkMetal);
   addBox(furnitureGroup, 8.62, 0.02, 3.14, 9.04, 0.045, 3.19, mats.darkMetal);
-  addBox(furnitureGroup, 8.51, 0.72, 1.924, 9.148, 0.752, 3.32, mats.creamCab);
+  addBeveledBox(furnitureGroup, 8.51, 0.72, 1.924, 9.148, 0.752, 3.32, mats.creamCab, 0.007);
   addBox(furnitureGroup, 8.56, 0.754, 1.97, 8.78, 1.14, 2.34, mats.frameBlack);
   addBox(furnitureGroup, 8.56, 0.87, 2.58, 8.60, 1.22, 3.12, mats.frameBlack);
   addBox(furnitureGroup, 8.604, 0.89, 2.61, 8.612, 1.20, 3.09, display('READ'), { castShadow: false });
@@ -1415,13 +1625,13 @@ export function mountFloorPlan3D(canvas, options) {
   for (var sfi = 0; sfi < sfLegs.length; sfi++) {
     addCyl(sofaBedFoldedGroup, sfLegs[sfi][0], 0.075, sfLegs[sfi][1], 0.018, 0.014, 0.14, mats.walnutDark, 10, true);
   }
-  addBox(sofaBedFoldedGroup, 10.45, 0.14, 2.93, 11.35, 0.208, 4.47, mats.walnut);
-  addBox(sofaBedFoldedGroup, 10.46, 0.21, 2.93, 11.35, 0.58, 2.998, mats.walnut); // north walnut arm
-  addBox(sofaBedFoldedGroup, 10.46, 0.21, 4.402, 11.35, 0.58, 4.47, mats.walnut); // south walnut arm
-  addBox(sofaBedFoldedGroup, 10.45, 0.21, 3.00, 11.116, 0.42, 4.40, mats.sofaMain); // linen seat
-  addBox(sofaBedFoldedGroup, 11.12, 0.21, 3.00, 11.34, 0.80, 4.40, mats.sofaBack); // backrest
-  addBox(sofaBedFoldedGroup, 10.94, 0.424, 3.08, 11.10, 0.68, 3.42, mats.pillowSage);
-  addBox(sofaBedFoldedGroup, 10.94, 0.424, 3.98, 11.10, 0.68, 4.32, mats.pillowTerra);
+  addBeveledBox(sofaBedFoldedGroup, 10.45, 0.14, 2.93, 11.35, 0.208, 4.47, mats.walnut, 0.008);
+  addBeveledBox(sofaBedFoldedGroup, 10.46, 0.21, 2.93, 11.35, 0.58, 2.998, mats.walnut, 0.008); // north walnut arm
+  addBeveledBox(sofaBedFoldedGroup, 10.46, 0.21, 4.402, 11.35, 0.58, 4.47, mats.walnut, 0.008); // south walnut arm
+  addSoftCushion(sofaBedFoldedGroup, 10.45, 0.21, 3.00, 11.116, 0.42, 4.40, mats.sofaMain, { roundness: 0.40, loft: 0.14, foldAmp: 0.022 }); // sculpted linen seat
+  addSoftCushion(sofaBedFoldedGroup, 11.10, 0.21, 3.00, 11.34, 0.80, 4.40, mats.sofaBack, { roundness: 0.44, loft: 0.12, foldAmp: 0.020 }); // sculpted backrest
+  addSoftCushion(sofaBedFoldedGroup, 10.92, 0.422, 3.08, 11.11, 0.70, 3.44, mats.pillowSage, { rotY: -0.18, pivX: 11.01, pivZ: 3.26, roundness: 0.60, loft: 0.20, pinch: 0.58, foldAmp: 0.032, flatBottom: false });
+  addSoftCushion(sofaBedFoldedGroup, 10.92, 0.422, 3.96, 11.11, 0.70, 4.32, mats.pillowTerra, { rotY: 0.20, pivX: 11.01, pivZ: 4.14, roundness: 0.60, loft: 0.20, pinch: 0.58, foldAmp: 0.032, flatBottom: false });
 
   // 2) 展开态：1.50m × 2.00m 完整舒睡客床（x: 9.35..11.35, z: 2.94..4.44，非共面叠层）
   var obLegs = [
@@ -1432,17 +1642,17 @@ export function mountFloorPlan3D(canvas, options) {
     addCyl(sofaBedOpenGroup, obLegs[obi][0], 0.075, obLegs[obi][1], 0.018, 0.014, 0.14, mats.walnutDark, 10, true);
   }
   // 深胡桃木床框 + 东侧极简床头靠板
-  addBox(sofaBedOpenGroup, 9.34, 0.14, 2.92, 11.35, 0.218, 4.46, mats.walnutDark);
-  addBox(sofaBedOpenGroup, 11.28, 0.22, 2.92, 11.35, 0.78, 4.46, mats.walnut);
+  addBeveledBox(sofaBedOpenGroup, 9.34, 0.14, 2.92, 11.35, 0.218, 4.46, mats.walnutDark, 0.008);
+  addBeveledBox(sofaBedOpenGroup, 11.28, 0.22, 2.92, 11.35, 0.78, 4.46, mats.walnut, 0.008);
   addBox(sofaBedOpenGroup, 10.46, 0.22, 2.92, 11.276, 0.46, 2.96, mats.walnut); // sleek folded side trim N
   addBox(sofaBedOpenGroup, 10.46, 0.22, 4.42, 11.276, 0.46, 4.46, mats.walnut); // sleek folded side trim S
   // 舒睡床垫 + 浅暖白亚麻被褥 + 浅驼色床尾盖毯 + 两只蓬松枕头
-  addBox(sofaBedOpenGroup, 9.37, 0.222, 2.964, 11.274, 0.360, 4.416, mats.pillowCream);
-  addBox(sofaBedOpenGroup, 9.36, 0.364, 2.95, 10.85, 0.454, 4.43, mats.duvet); // 浅暖白被褥
-  addBox(sofaBedOpenGroup, 9.35, 0.458, 2.94, 9.98, 0.504, 4.44, mats.throwCamel); // 浅驼色床尾搭毯
-  addBox(sofaBedOpenGroup, 10.86, 0.364, 3.04, 11.24, 0.514, 3.64, mats.pillowCream); // 北侧枕头
-  addBox(sofaBedOpenGroup, 10.86, 0.364, 3.74, 11.24, 0.514, 4.34, mats.pillowCream); // 南侧枕头
-  addBox(sofaBedOpenGroup, 10.74, 0.458, 3.46, 10.85, 0.56, 3.92, mats.pillowSage); // 点缀靠枕
+  addSoftCushion(sofaBedOpenGroup, 9.37, 0.222, 2.964, 11.274, 0.360, 4.416, mats.pillowCream, { roundness: 0.32, loft: 0.08 });
+  addSoftCushion(sofaBedOpenGroup, 9.36, 0.364, 2.95, 10.85, 0.458, 4.43, mats.duvet, { roundness: 0.50, loft: 0.18, foldAmp: 0.045, foldFreq: 3.4 }); // 浅暖白被褥
+  addSoftCushion(sofaBedOpenGroup, 9.35, 0.456, 2.94, 9.98, 0.506, 4.44, mats.throwCamel, { roundness: 0.48, loft: 0.12, foldAmp: 0.035, foldFreq: 4.0 }); // 浅驼色床尾搭毯
+  addSoftCushion(sofaBedOpenGroup, 10.86, 0.364, 3.04, 11.24, 0.520, 3.64, mats.pillowCream, { roundness: 0.62, loft: 0.26, pinch: 0.52, foldAmp: 0.03, flatBottom: false }); // 北侧枕头
+  addSoftCushion(sofaBedOpenGroup, 10.86, 0.364, 3.74, 11.24, 0.520, 4.34, mats.pillowCream, { roundness: 0.62, loft: 0.26, pinch: 0.52, foldAmp: 0.03, flatBottom: false }); // 南侧枕头
+  addSoftCushion(sofaBedOpenGroup, 10.74, 0.458, 3.46, 10.86, 0.58, 3.92, mats.pillowSage, { roundness: 0.58, loft: 0.18, pinch: 0.55, foldAmp: 0.03, flatBottom: false }); // 点缀靠枕
   sofaBedOpenGroup.visible = false;
 
   // 东南角极简落地灯（与收起/展开态均零碰撞）
@@ -1467,12 +1677,13 @@ export function mountFloorPlan3D(canvas, options) {
   // Side full-length mirror (proud 0.006m off wardrobe west face)
   addCutawayBox(furnitureGroup, 8.184, 0.10, 7.08, 8.214, 2.18, 7.58, mats.mirror, 'cabinet');
   // East floating walnut vanity + CRI≥95 backlit mirror + 梳妆台上方通顶吊柜 (slim 38cm depth, raised >=1.56m!)
-  addBox(furnitureGroup, 9.77, 0.68, 7.72, 10.224, 0.74, 8.76, mats.walnut);
+  addBeveledBox(furnitureGroup, 9.77, 0.68, 7.72, 10.224, 0.74, 8.76, mats.walnut, 0.007);
   addBox(furnitureGroup, 10.17, 0.84, 7.90, 10.214, 1.46, 8.58, mats.mirror);
   addBox(furnitureGroup, 10.18, 1.464, 7.92, 10.214, 1.494, 8.56, mats.ledWarm, { castShadow: false });
   var vanUpper = addBox(furnitureGroup, 9.84, 1.56, 7.72, 10.224, 2.94, 8.76, mats.creamCab);
   upperOnlyMeshes.push(vanUpper);
-  addCyl(furnitureGroup, 9.46, 0.23, 8.23, 0.17, 0.15, 0.43, mats.sofaMain, 18, true);
+  addCyl(furnitureGroup, 9.46, 0.21, 8.23, 0.165, 0.145, 0.39, mats.sofaBack, 24, true);
+  addSoftCushion(furnitureGroup, 9.29, 0.40, 8.06, 9.63, 0.46, 8.40, mats.sofaMain, { roundness: 0.72, loft: 0.24, power: 2.2 });
 
   // Flexible partition (curtain + slim black reeded glass sliding door up to 2.90m ceiling track, east opening 1.46m!)
   var flexTrack = addBox(furnitureGroup, 6.74, 2.902, 8.87, 10.226, 2.94, 8.91, mats.frameBlack);
@@ -1485,24 +1696,29 @@ export function mountFloorPlan3D(canvas, options) {
   // South zero-wardrobe sleep zone: fluted walnut headboard half-wall + 3500K strip + projector shelf + elevated bed
   addBox(furnitureGroup, 6.746, 0.02, 8.96, 6.846, 1.15, 11.86, mats.walnutFluted);
   addBox(furnitureGroup, 6.76, 1.154, 9.00, 6.842, 1.188, 11.82, mats.ledWarm, { castShadow: false });
-  // 极简深胡桃木壁挂隔板 + 西墙上方正投投影仪 (2.16m clear height)
-  addBox(furnitureGroup, 6.82, 2.16, 10.06, 7.10, 2.190, 10.58, mats.walnut);
-  addBox(furnitureGroup, 6.84, 2.194, 10.17, 7.05, 2.30, 10.47, mats.ceramic);
-  addBox(furnitureGroup, 7.054, 2.21, 10.25, 7.084, 2.28, 10.39, mats.frameBlack);
-  // Minimalist elevated bed (1.8m x 2.0m) on slender 18cm legs + layered duvet + folded throw + dual pillows + floating nightstands
+  // 极简深胡桃木壁挂隔板 + 西墙上方正投投影仪 (2.16m clear height, dark anodized chassis + lens bezel for clear readability)
+  addBeveledBox(furnitureGroup, 6.82, 2.156, 10.04, 7.12, 2.192, 10.60, mats.walnut, 0.007);
+  addBeveledBox(furnitureGroup, 6.84, 2.194, 10.16, 7.07, 2.312, 10.48, mats.darkMetal, 0.010);
+  addBox(furnitureGroup, 7.068, 2.208, 10.18, 7.084, 2.298, 10.46, mats.frameBlack);
+  addCyl(furnitureGroup, 7.088, 2.253, 10.32, 0.032, 0.036, 0.024, mats.chrome, 20, true).rotation.z = Math.PI * 0.5;
+  addCyl(furnitureGroup, 7.098, 2.253, 10.32, 0.024, 0.024, 0.012, mats.frameBlack, 20, false).rotation.z = Math.PI * 0.5;
+  // Minimalist elevated bed (1.8m x 2.0m) on slender 18cm legs + sculpted mattress, folded duvet, draped camel throw, puffed dual pillows + floating nightstands
   addCyl(furnitureGroup, 6.94, 0.095, 9.50, 0.020, 0.015, 0.18, mats.frameBlack, 10, true);
   addCyl(furnitureGroup, 8.72, 0.095, 9.50, 0.020, 0.015, 0.18, mats.frameBlack, 10, true);
   addCyl(furnitureGroup, 6.94, 0.095, 11.14, 0.020, 0.015, 0.18, mats.frameBlack, 10, true);
   addCyl(furnitureGroup, 8.72, 0.095, 11.14, 0.020, 0.015, 0.18, mats.frameBlack, 10, true);
-  addBox(furnitureGroup, 6.86, 0.18, 9.42, 8.80, 0.25, 11.22, mats.walnutDark);
-  addBox(furnitureGroup, 6.89, 0.254, 9.45, 8.77, 0.436, 11.19, mats.duvet);
-  addBox(furnitureGroup, 8.12, 0.440, 9.44, 8.78, 0.484, 11.20, mats.throwCamel);
-  addBox(furnitureGroup, 6.96, 0.440, 9.56, 7.38, 0.58, 10.24, mats.pillowCream);
-  addBox(furnitureGroup, 6.96, 0.440, 10.40, 7.38, 0.58, 11.08, mats.pillowCream);
-  addBox(furnitureGroup, 6.86, 0.34, 9.00, 7.24, 0.44, 9.38, mats.walnut);
-  addBox(furnitureGroup, 6.86, 0.34, 11.26, 7.24, 0.44, 11.66, mats.walnut);
-  // Subtle straight bay window cushion (0.004m above straight south marble seat, clear of east wall & guardrail)
-  addBox(furnitureGroup, 7.50, 0.444, 11.58, 10.22, 0.494, 11.87, mats.sofaMain);
+  addBeveledBox(furnitureGroup, 6.86, 0.18, 9.42, 8.80, 0.25, 11.22, mats.walnutDark, 0.009);
+  // Crisp fitted sheet mattress base + organically puffed & softly folded duvet + snug draped camel throw
+  addSoftCushion(furnitureGroup, 6.89, 0.252, 9.46, 8.76, 0.362, 11.18, mats.pillowCream, { roundness: 0.26, loft: 0.05 });
+  addSoftCushion(furnitureGroup, 7.22, 0.348, 9.42, 8.78, 0.464, 11.22, mats.duvet, { roundness: 0.48, loft: 0.20, foldAmp: 0.060, foldFreq: 3.1, segX: 18, segZ: 18 });
+  addSoftCushion(furnitureGroup, 8.10, 0.428, 9.42, 8.77, 0.494, 11.22, mats.throwCamel, { roundness: 0.46, loft: 0.14, foldAmp: 0.042, foldFreq: 3.8, segX: 12, segZ: 16 });
+  // Dual organically sculpted sleeping pillows with puffed center & pinched edges
+  addSoftCushion(furnitureGroup, 6.96, 0.362, 9.54, 7.42, 0.562, 10.26, mats.pillowCream, { roundness: 0.68, loft: 0.32, pinch: 0.58, foldAmp: 0.042, flatBottom: false, segX: 14, segZ: 16 });
+  addSoftCushion(furnitureGroup, 6.96, 0.362, 10.38, 7.42, 0.562, 11.10, mats.pillowCream, { roundness: 0.68, loft: 0.32, pinch: 0.58, foldAmp: 0.042, flatBottom: false, segX: 14, segZ: 16 });
+  addBeveledBox(furnitureGroup, 6.86, 0.34, 9.00, 7.24, 0.44, 9.38, mats.walnut, 0.008);
+  addBeveledBox(furnitureGroup, 6.86, 0.34, 11.26, 7.24, 0.44, 11.66, mats.walnut, 0.008);
+  // Subtle softly rounded straight bay window cushion (0.004m above straight south marble seat, clear of east wall & guardrail)
+  addSoftCushion(furnitureGroup, 7.50, 0.444, 11.58, 10.22, 0.498, 11.87, mats.sofaMain, { roundness: 0.42, loft: 0.14, foldAmp: 0.025, foldFreq: 4.5 });
 
   // --- 5.9 主卫 7.0㎡（双台盆 + 镜柜 + 马桶 + 独立淋浴） & 公卫 4.7㎡（干湿二分离）（柜体与台面严格分层防共面闪烁） ---
   const bath = buildBath({ furniture: furnitureGroup, box: addBox, cyl: addCyl, mats, pane: bathPane });
