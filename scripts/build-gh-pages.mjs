@@ -1637,6 +1637,21 @@ export function buildShowroomPayload() {
     if (fs.existsSync(panoHdFile)) {
       hdManifest[room.id] = `./hd/${room.id}.enc.json`;
     }
+    if (Array.isArray(room.lightingVariants)) {
+      for (const variant of room.lightingVariants) {
+        const key = variant && variant.assetKey;
+        if (!key || key === room.id) continue;
+        const varPanoFile = path.join(assetsDir, `pano-${key}.webp`);
+        const varHdFile = path.join(assetsDir, `pano-${key}-hd.webp`);
+        if (!fs.existsSync(varPanoFile)) throw new Error(`缺少灯光切换全景图资源：${varPanoFile}`);
+        assets[key] = {
+          pano: `data:image/webp;base64,${fs.readFileSync(varPanoFile).toString('base64')}`,
+        };
+        if (fs.existsSync(varHdFile)) {
+          hdManifest[key] = `./hd/${key}.enc.json`;
+        }
+      }
+    }
   }
   return {
     format: 'renovation-showroom',
@@ -1659,13 +1674,24 @@ export function buildShowroomHdEnvelopes(passcode, opts = {}) {
   const assetsDir = path.join(REPO_ROOT, 'public', 'showroom', 'assets');
   const usedIvs = new Set(opts.avoidIvs || []);
   const out = {};
+  const assetKeys = [];
   for (const room of SHOWROOM_ROOMS) {
-    const panoHdFile = path.join(assetsDir, `pano-${room.id}-hd.webp`);
+    assetKeys.push(room.id);
+    if (Array.isArray(room.lightingVariants)) {
+      for (const variant of room.lightingVariants) {
+        if (variant && variant.assetKey && variant.assetKey !== room.id) {
+          assetKeys.push(variant.assetKey);
+        }
+      }
+    }
+  }
+  for (const assetKey of assetKeys) {
+    const panoHdFile = path.join(assetsDir, `pano-${assetKey}-hd.webp`);
     if (!fs.existsSync(panoHdFile)) continue;
     const plainObj = {
       format: 'renovation-showroom-hd',
       v: 1,
-      roomId: room.id,
+      roomId: assetKey,
       mime: 'image/webp',
       dataUrl: `data:image/webp;base64,${fs.readFileSync(panoHdFile).toString('base64')}`,
     };
@@ -1675,8 +1701,8 @@ export function buildShowroomHdEnvelopes(passcode, opts = {}) {
       env = encryptPayload(plain, passcode, { iterations: opts.iterations, salt: opts.salt });
     }
     usedIvs.add(env.iv);
-    if (decryptEnvelope(env, passcode) !== plain) throw new Error(`展厅 8K 分片加密自检失败：${room.id}`);
-    out[room.id] = env;
+    if (decryptEnvelope(env, passcode) !== plain) throw new Error(`展厅 8K 分片加密自检失败：${assetKey}`);
+    out[assetKey] = env;
   }
   return out;
 }

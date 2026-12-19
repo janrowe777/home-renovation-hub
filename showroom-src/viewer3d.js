@@ -91,22 +91,43 @@ export function createPanoViewer(
     return true;
   }
 
-  function resolvePanoSrc(roomId, tier = 'std') {
-    if (assets && assets[roomId]) {
-      if (tier === 'hd' && assets[roomId].panoHd) return assets[roomId].panoHd;
-      if (assets[roomId].pano) return assets[roomId].pano;
-    }
-    if (window.__PANO_ASSETS__ && window.__PANO_ASSETS__[roomId]) {
-      if (tier === 'hd' && window.__PANO_ASSETS__[roomId].panoHd) return window.__PANO_ASSETS__[roomId].panoHd;
-      if (window.__PANO_ASSETS__[roomId].pano) return window.__PANO_ASSETS__[roomId].pano;
-    }
-    return tier === 'hd' ? `./assets/pano-${roomId}-hd.webp` : `./assets/pano-${roomId}.webp`;
+  const activeVariantByRoom = new Map();
+
+  function getRoomVariants(roomId) {
+    const room = roomMap[roomId];
+    return room && Array.isArray(room.lightingVariants) && room.lightingVariants.length > 0 ? room.lightingVariants : null;
   }
 
-  function shouldUseHdTier(forceZoom = false) {
+  function getRoomVariant(roomId = currentRoomId) {
+    const variants = getRoomVariants(roomId);
+    if (!variants) return null;
+    const saved = activeVariantByRoom.get(roomId);
+    return variants.find((v) => v.id === saved) || variants[0];
+  }
+
+  function resolveAssetKey(roomId, variantId) {
+    const variants = getRoomVariants(roomId);
+    if (!variants) return roomId;
+    const chosen = variantId ? variants.find((v) => v.id === variantId) : getRoomVariant(roomId);
+    return (chosen || variants[0]).assetKey || roomId;
+  }
+
+  function resolvePanoSrc(assetKey, tier = 'std') {
+    if (assets && assets[assetKey]) {
+      if (tier === 'hd' && assets[assetKey].panoHd) return assets[assetKey].panoHd;
+      if (assets[assetKey].pano) return assets[assetKey].pano;
+    }
+    if (window.__PANO_ASSETS__ && window.__PANO_ASSETS__[assetKey]) {
+      if (tier === 'hd' && window.__PANO_ASSETS__[assetKey].panoHd) return window.__PANO_ASSETS__[assetKey].panoHd;
+      if (window.__PANO_ASSETS__[assetKey].pano) return window.__PANO_ASSETS__[assetKey].pano;
+    }
+    return tier === 'hd' ? `./assets/pano-${assetKey}-hd.webp` : `./assets/pano-${assetKey}.webp`;
+  }
+
+  function shouldUseHdTier(forceZoom = false, assetKey = resolveAssetKey(currentRoomId)) {
     if (maxTextureSize < 8192 || isSaveData()) return false;
     if (typeof loadHdAsset !== 'function' && !hasStaticFiles()) {
-      const sample = (assets || window.__PANO_ASSETS__ || {})[currentRoomId];
+      const sample = (assets || window.__PANO_ASSETS__ || {})[assetKey];
       if (!sample || !sample.panoHd) return false;
     }
     if (forceZoom) return true;
@@ -170,13 +191,13 @@ export function createPanoViewer(
     });
   }
 
-  function maybeUpgradeRoomToHd(roomId, forceZoom = false) {
-    if (destroyed || hdCache.has(roomId) || hdInflight.has(roomId)) return;
-    if (!shouldUseHdTier(forceZoom)) return;
+  function maybeUpgradeRoomToHd(assetKey, forceZoom = false) {
+    if (destroyed || hdCache.has(assetKey) || hdInflight.has(assetKey)) return;
+    if (!shouldUseHdTier(forceZoom, assetKey)) return;
 
     let loaderPromise;
     if (typeof loadHdAsset === 'function') {
-      loaderPromise = Promise.resolve(loadHdAsset(roomId)).then((resolved) => {
+      loaderPromise = Promise.resolve(loadHdAsset(assetKey)).then((resolved) => {
         if (!resolved || destroyed) return null;
         const url = typeof resolved === 'string' ? resolved : resolved.url;
         const revoke = typeof resolved === 'object' && typeof resolved.revoke === 'function' ? resolved.revoke : null;
@@ -186,45 +207,51 @@ export function createPanoViewer(
         });
       });
     } else {
-      const src = resolvePanoSrc(roomId, 'hd');
-      if (src === resolvePanoSrc(roomId, 'std')) return;
+      const src = resolvePanoSrc(assetKey, 'hd');
+      if (src === resolvePanoSrc(assetKey, 'std')) return;
       loaderPromise = loadImageTexture(src, '8k-hd');
     }
 
     const p = loaderPromise
       .then((hdTex) => {
-        hdInflight.delete(roomId);
+        hdInflight.delete(assetKey);
         if (!hdTex) return;
         if (destroyed) {
           hdTex.dispose();
           return;
         }
-        hdCache.set(roomId, hdTex);
-        if (transition && transition.toRoomId === roomId) {
+        hdCache.set(assetKey, hdTex);
+        if (transition && transition.toAssetKey === assetKey) {
           transition.toTex = hdTex;
           innerMat.map = hdTex;
           innerMat.needsUpdate = true;
         }
-        if (currentRoomId === roomId && (!transition || transition.toRoomId === roomId)) {
+        const activeKey = resolveAssetKey(currentRoomId);
+        if (activeKey === assetKey && (!transition || transition.toAssetKey === assetKey)) {
           outerMat.map = hdTex;
           outerMat.needsUpdate = true;
         }
         // Keep std cache entry disposed only if not currently transitioning from it
-        const oldStd = textureCache.get(roomId);
+        const oldStd = textureCache.get(assetKey);
         if (oldStd && oldStd !== outerMat.map && oldStd !== innerMat.map) {
           oldStd.dispose();
-          textureCache.delete(roomId);
+          textureCache.delete(assetKey);
         }
       })
       .catch(() => {
-        hdInflight.delete(roomId);
+        hdInflight.delete(assetKey);
       });
-    hdInflight.set(roomId, p);
+    hdInflight.set(assetKey, p);
   }
 
   function preloadAll() {
     for (const r of rooms) {
       loadRoomTexture(r.id).catch(() => {});
+      if (Array.isArray(r.lightingVariants)) {
+        for (const v of r.lightingVariants) {
+          if (v.assetKey && v.assetKey !== r.id) loadRoomTexture(v.assetKey).catch(() => {});
+        }
+      }
     }
   }
 
@@ -356,17 +383,42 @@ export function createPanoViewer(
   async function initRoom(roomId) {
     const room = roomMap[roomId] || rooms[0];
     currentRoomId = room.id;
+    const assetKey = resolveAssetKey(room.id);
     yaw = room.initialView.yaw;
     pitch = room.initialView.pitch;
     fov = room.initialView.fov;
     targetFov = fov;
-    const tex = await loadRoomTexture(room.id);
+    const tex = await loadRoomTexture(assetKey);
     if (destroyed) return;
     outerMat.map = tex;
     outerMat.needsUpdate = true;
     onRoomChanged && onRoomChanged(room.id);
-    maybeUpgradeRoomToHd(room.id);
+    maybeUpgradeRoomToHd(assetKey);
     setTimeout(preloadAll, 120);
+  }
+
+  async function setRoomVariant(variantId, opts = {}) {
+    const variants = getRoomVariants(currentRoomId);
+    if (!variants) return null;
+    const chosen = variants.find((v) => v.id === variantId);
+    if (!chosen) return null;
+    const prevKey = resolveAssetKey(currentRoomId);
+    const nextKey = chosen.assetKey || currentRoomId;
+    activeVariantByRoom.set(currentRoomId, chosen.id);
+    if (prevKey === nextKey && !opts.force) return chosen;
+
+    const targetRoomId = currentRoomId;
+    const tex = await loadRoomTexture(nextKey);
+    if (destroyed || currentRoomId !== targetRoomId || resolveAssetKey(currentRoomId) !== nextKey) return chosen;
+    // Preserve exact camera yaw, pitch, and fov seamlessly in place!
+    transition = null;
+    innerMesh.visible = false;
+    innerMat.opacity = 0;
+    outerMat.map = hdCache.get(nextKey) || tex;
+    outerMat.needsUpdate = true;
+    renderFrame();
+    maybeUpgradeRoomToHd(nextKey);
+    return chosen;
   }
 
   async function goToRoom(roomId, opts = {}) {
@@ -377,11 +429,12 @@ export function createPanoViewer(
       return;
     }
 
-    const tex = await loadRoomTexture(room.id);
+    const assetKey = resolveAssetKey(room.id);
+    const tex = await loadRoomTexture(assetKey);
     if (destroyed) return;
     if (opts.instant) {
       currentRoomId = room.id;
-      outerMat.map = tex;
+      outerMat.map = hdCache.get(assetKey) || tex;
       outerMat.needsUpdate = true;
       innerMesh.visible = false;
       innerMat.opacity = 0;
@@ -394,11 +447,11 @@ export function createPanoViewer(
       transition = null;
       tourElapsed = 0;
       onRoomChanged && onRoomChanged(room.id);
-      maybeUpgradeRoomToHd(room.id);
+      maybeUpgradeRoomToHd(assetKey);
       return;
     }
 
-    innerMat.map = tex;
+    innerMat.map = hdCache.get(assetKey) || tex;
     innerMat.opacity = 0;
     innerMat.needsUpdate = true;
     innerMesh.visible = true;
@@ -411,6 +464,7 @@ export function createPanoViewer(
 
     transition = {
       toRoomId: room.id,
+      toAssetKey: assetKey,
       toTex: tex,
       startTime: performance.now(),
       pushDuration: 260,
@@ -422,7 +476,7 @@ export function createPanoViewer(
     velYaw = 0;
     velPitch = 0;
     tourElapsed = 0;
-    maybeUpgradeRoomToHd(room.id);
+    maybeUpgradeRoomToHd(assetKey);
   }
 
   function resetView() {
@@ -555,7 +609,8 @@ export function createPanoViewer(
         fov = transition.toView.fov + 9 - fease * 9;
 
         if (ft >= 1) {
-          outerMat.map = hdCache.get(transition.toRoomId) || transition.toTex;
+          const finalKey = transition.toAssetKey || transition.toRoomId;
+          outerMat.map = hdCache.get(finalKey) || transition.toTex;
           outerMat.needsUpdate = true;
           innerMesh.visible = false;
           innerMat.opacity = 0;
@@ -599,7 +654,7 @@ export function createPanoViewer(
 
       fov += (targetFov - fov) * Math.min(1, dt * 11);
       if (fov < 64) {
-        maybeUpgradeRoomToHd(currentRoomId, true);
+        maybeUpgradeRoomToHd(resolveAssetKey(currentRoomId), true);
       }
     }
 
@@ -629,8 +684,12 @@ export function createPanoViewer(
     const hFov = getHorizontalFovDeg();
     const texW = meta.width || 0;
     const texH = meta.height || 0;
+    const activeVar = getRoomVariant(currentRoomId);
+    const activeKey = resolveAssetKey(currentRoomId);
     return {
       roomId: currentRoomId,
+      variant: activeVar ? activeVar.id : 'day',
+      assetKey: activeKey,
       yaw,
       pitch,
       fov,
@@ -658,7 +717,7 @@ export function createPanoViewer(
     if (f !== undefined) {
       fov = clamp(f, FOV_MIN, FOV_MAX);
       targetFov = fov;
-      if (fov < 64) maybeUpgradeRoomToHd(currentRoomId, true);
+      if (fov < 64) maybeUpgradeRoomToHd(resolveAssetKey(currentRoomId), true);
     }
     renderFrame();
   }
@@ -682,6 +741,8 @@ export function createPanoViewer(
   return {
     initRoom,
     goToRoom,
+    setRoomVariant,
+    getRoomVariant,
     resetView,
     lookAtUV,
     setAutoMode,

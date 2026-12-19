@@ -41,6 +41,16 @@ describe('720° 全景展厅：静态产物与动态站路由', () => {
         expect(fs.existsSync(asset), asset).toBe(true);
         expect(fs.statSync(asset).size).toBeGreaterThan(10 * 1024);
       }
+      if (room.id === 'bedroom-b') {
+        expect(room.lightingVariants?.map((v) => v.id)).toEqual(['day', 'night']);
+        for (const file of ['pano-bedroom-b-night.webp', 'pano-bedroom-b-night-hd.webp']) {
+          const asset = path.join(ROOT, 'public', 'showroom', 'assets', file);
+          expect(fs.existsSync(asset), asset).toBe(true);
+          expect(fs.statSync(asset).size).toBeGreaterThan(10 * 1024);
+        }
+      } else {
+        expect(room.lightingVariants).toBeUndefined();
+      }
     }
     // 更衣区 <-> 主卫 双向经真实门洞直通，说明标签独立保留试排可选
     expect(ROOM_MAP['master-dress'].navHotspots.some((n: any) => n.target === 'master-bath')).toBe(true);
@@ -122,7 +132,13 @@ describe('720° 全景展厅：静态产物与动态站路由', () => {
     expect(await cssRes.text()).toContain('.back-doc-pill');
 
     for (const room of ROOMS) {
-      for (const file of [`pano-${room.id}.webp`, `pano-${room.id}-hd.webp`, `thumb-${room.id}.webp`]) {
+      const files = [`pano-${room.id}.webp`, `pano-${room.id}-hd.webp`, `thumb-${room.id}.webp`];
+      if (Array.isArray(room.lightingVariants)) {
+        for (const v of room.lightingVariants) {
+          if (v.assetKey !== room.id) files.push(`pano-${v.assetKey}.webp`, `pano-${v.assetKey}-hd.webp`);
+        }
+      }
+      for (const file of files) {
         const res = await ctx.app.request(`/showroom/assets/${file}`);
         expect(res.status, file).toBe(200);
         expect(res.headers.get('content-type')).toBe('image/webp');

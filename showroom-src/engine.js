@@ -429,6 +429,14 @@ function buildStageDom(appEl, ui, firstRoom) {
     ),
   );
 
+  const studyLightingToggle = h('div', {
+    id: 'study-lighting-toggle',
+    class: 'study-lighting-toggle',
+    role: 'group',
+    'aria-label': '书房同角度昼夜灯光切换',
+    hidden: 'hidden',
+  });
+
   const toastEl = h('div', { id: 'toast', class: 'toast', role: 'status', 'aria-live': 'polite' });
 
   appEl.append(
@@ -436,6 +444,7 @@ function buildStageDom(appEl, ui, firstRoom) {
     planStage,
     minimapCard,
     topModeBar,
+    studyLightingToggle,
     topRightControls,
     tourBanner,
     roomDock,
@@ -513,6 +522,7 @@ export function mountShowroomApp(appEl, { data, floorplan, assets = null, loadHd
   const planCanvasWrap = qs('#plan-canvas-wrap');
   const planHoverCard = qs('#plan-hover-card');
   const toolbarRoomSub = qs('#toolbar-room-sub');
+  const studyLightingToggle = qs('#study-lighting-toggle');
   const roomDock = qs('#room-dock');
   const roomDockList = qs('#room-dock-list');
   const materialsDrawer = qs('#materials-drawer');
@@ -545,6 +555,53 @@ export function mountShowroomApp(appEl, { data, floorplan, assets = null, loadHd
     },
   });
 
+  function syncLightingToggleUI() {
+    const room = ROOM_MAP[state.roomId];
+    const variants = room && Array.isArray(room.lightingVariants) && room.lightingVariants.length > 1 ? room.lightingVariants : null;
+    if (!variants || state.mode !== 'roam') {
+      studyLightingToggle.setAttribute('hidden', 'hidden');
+      studyLightingToggle.replaceChildren();
+      return;
+    }
+    const activeVar = viewer.getRoomVariant(state.roomId) || variants[0];
+    studyLightingToggle.removeAttribute('hidden');
+    studyLightingToggle.replaceChildren(
+      ...variants.map((v) => {
+        const isNight = v.id === 'night';
+        const icon = isNight
+          ? iconSvg('0 0 18 18', 14, 14, [['path', { d: 'M13.6 10.9A5.4 5.4 0 0 1 7.1 4.4a5.4 5.4 0 1 0 6.5 6.5z' }]], { strokeWidth: 1.6, linecap: 'round', linejoin: 'round' })
+          : iconSvg('0 0 18 18', 14, 14, [['circle', { cx: '9', cy: '9', r: '3' }], ['path', { d: 'M9 2.2v1.6M9 14.2v1.6M2.2 9h1.6M14.2 9h1.6M4.2 4.2l1.1 1.1M12.7 12.7l1.1 1.1M13.8 4.2l-1.1 1.1M5.3 12.7l-1.1 1.1' }]], { strokeWidth: 1.5, linecap: 'round' });
+        const btn = h(
+          'button',
+          {
+            type: 'button',
+            class: `study-light-btn${activeVar && activeVar.id === v.id ? ' is-active' : ''}`,
+            'data-variant': v.id,
+            title: `同角度切换书房${v.label}`,
+          },
+          icon,
+          h('span', { text: v.label }),
+        );
+        btn.addEventListener('click', () => {
+          setLightingVariant(v.id);
+        });
+        return btn;
+      }),
+    );
+    const suffix = activeVar && activeVar.id === 'night' ? ' · 夜间桌搭' : '';
+    toolbarRoomSub.textContent = `${room.name} · ${room.area}${suffix}`;
+  }
+
+  async function setLightingVariant(variantId) {
+    const room = ROOM_MAP[state.roomId];
+    if (!room || !Array.isArray(room.lightingVariants) || room.lightingVariants.length < 2) return null;
+    const chosen = await viewer.setRoomVariant(variantId);
+    if (!chosen) return null;
+    syncLightingToggleUI();
+    showToast(`已切换书房「${chosen.label}」（保持当前视角）`);
+    return chosen;
+  }
+
   const viewer = createPanoViewer(
     panoCanvasWrap,
     { rooms: ROOMS, roomMap: ROOM_MAP, assets, loadHdAsset },
@@ -563,6 +620,7 @@ export function mountShowroomApp(appEl, { data, floorplan, assets = null, loadHd
         toolbarRoomSub.textContent = `${room.name} · ${room.area}`;
         rebuildHotspotsForRoom(rid);
         updateRoomDockActive();
+        syncLightingToggleUI();
         if (state.materialsOpen && state.materialsTab === 'room') {
           renderMaterialsContent();
         }
@@ -948,6 +1006,7 @@ export function mountShowroomApp(appEl, { data, floorplan, assets = null, loadHd
       viewer.setPaused(false);
       viewer.resize();
     }
+    syncLightingToggleUI();
   }
 
   function updatePlanHoverCard(roomId) {
@@ -1211,6 +1270,7 @@ export function mountShowroomApp(appEl, { data, floorplan, assets = null, loadHd
   const api = {
     getState: () => ({ ...state, viewer: viewer.getState() }),
     goToRoom: (id, opts) => viewer.goToRoom(id, opts),
+    setLightingVariant,
     setMode,
     toggleRoomDock,
     toggleMaterialsDrawer,

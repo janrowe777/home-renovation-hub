@@ -39,6 +39,7 @@ Caddyfile
 !public/showroom/assets/pano-master-dress.webp
 !public/showroom/assets/pano-master-bath.webp
 !public/showroom/assets/pano-bedroom-b.webp
+!public/showroom/assets/pano-bedroom-b-night.webp
 !public/showroom/assets/pano-bedroom-a.webp
 !public/showroom/assets/pano-living-hd.webp
 !public/showroom/assets/pano-dining-hd.webp
@@ -47,6 +48,7 @@ Caddyfile
 !public/showroom/assets/pano-master-dress-hd.webp
 !public/showroom/assets/pano-master-bath-hd.webp
 !public/showroom/assets/pano-bedroom-b-hd.webp
+!public/showroom/assets/pano-bedroom-b-night-hd.webp
 !public/showroom/assets/pano-bedroom-a-hd.webp
 !public/showroom/assets/thumb-living.webp
 !public/showroom/assets/thumb-dining.webp

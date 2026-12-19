@@ -589,6 +589,10 @@ export const ROOMS = [
     initialView: { yaw: 278, pitch: -8, fov: 78 },
     northOffsetDeg: 90,
     compassSign: 1,
+    lightingVariants: [
+      { id: 'day', label: '日景', assetKey: 'bedroom-b' },
+      { id: 'night', label: '夜间桌搭', assetKey: 'bedroom-b-night' },
+    ],
     navHotspots: [
       { id: 'nav-bedb-dining', target: 'dining', label: '餐厨水吧', u: 0.5382, v: 0.5892, landingView: { yaw: 244, pitch: -6, fov: 76 } },
     ],

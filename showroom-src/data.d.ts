@@ -17,6 +17,12 @@ export interface ShowroomDetailPin {
   pitfalls: string[];
 }
 
+export interface ShowroomLightingVariant {
+  id: string;
+  label: string;
+  assetKey: string;
+}
+
 export interface ShowroomRoom {
   id: string;
   name: string;
@@ -29,6 +35,7 @@ export interface ShowroomRoom {
   initialView: { yaw: number; pitch: number; fov: number };
   northOffsetDeg: number;
   compassSign: number;
+  lightingVariants?: ShowroomLightingVariant[];
   navHotspots: ShowroomNavHotspot[];
   detailPins: ShowroomDetailPin[];
   materials: {
