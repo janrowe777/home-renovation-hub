@@ -31,7 +31,7 @@ Caddyfile
 !public/renders/04-power-gym-room.webp
 !public/renders/05-master-suite-dressing-vanity.webp
 !public/renders/06-balcony-glass-cat-room.webp
-# 放行经审图脱敏的 720° 全景展厅 AI 生成全景与缩略图
+# 放行经审图脱敏的 720° 全景展厅校正模型离线渲染全景（4K 标准 / 8K 高清）与正透视缩略图
 !public/showroom/assets/pano-living.webp
 !public/showroom/assets/pano-dining.webp
 !public/showroom/assets/pano-balcony.webp
@@ -39,6 +39,13 @@ Caddyfile
 !public/showroom/assets/pano-master-dress.webp
 !public/showroom/assets/pano-bedroom-b.webp
 !public/showroom/assets/pano-bedroom-a.webp
+!public/showroom/assets/pano-living-hd.webp
+!public/showroom/assets/pano-dining-hd.webp
+!public/showroom/assets/pano-balcony-hd.webp
+!public/showroom/assets/pano-master-sleep-hd.webp
+!public/showroom/assets/pano-master-dress-hd.webp
+!public/showroom/assets/pano-bedroom-b-hd.webp
+!public/showroom/assets/pano-bedroom-a-hd.webp
 !public/showroom/assets/thumb-living.webp
 !public/showroom/assets/thumb-dining.webp
 !public/showroom/assets/thumb-balcony.webp

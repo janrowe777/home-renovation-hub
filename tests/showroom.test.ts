@@ -22,23 +22,28 @@ describe('720° 全景展厅：静态产物与动态站路由', () => {
     fs.rmSync(tmpStatic, { recursive: true, force: true });
   });
 
-  it('数据源包含 7 个空间、合法热点目标与完整 14 张静态 WebP 资源', () => {
+  it('数据源包含 7 个空间、右手系一致方位、校正主卧飘窗与完整 21 张分级 WebP 资源', () => {
     expect(ROOMS).toHaveLength(7);
     const ids = new Set(ROOMS.map((r) => r.id));
     for (const room of ROOMS) {
       expect(ROOM_MAP[room.id]).toBe(room);
+      expect(room.compassSign, `${room.id} 必须为右手系`).toBe(1);
+      expect(room.northOffsetDeg, `${room.id} 统一正东基准`).toBe(90);
       for (const nav of room.navHotspots) {
         expect(ids.has(nav.target), `${room.id} -> ${nav.target}`).toBe(true);
       }
       expect(room.detailPins.length).toBeGreaterThanOrEqual(3);
-      for (const prefix of ['pano', 'thumb']) {
-        const asset = path.join(ROOT, 'public', 'showroom', 'assets', `${prefix}-${room.id}.webp`);
+      for (const file of [`pano-${room.id}.webp`, `pano-${room.id}-hd.webp`, `thumb-${room.id}.webp`]) {
+        const asset = path.join(ROOT, 'public', 'showroom', 'assets', file);
         expect(fs.existsSync(asset), asset).toBe(true);
         expect(fs.statSync(asset).size).toBeGreaterThan(10 * 1024);
       }
     }
     expect(FLOORPLAN_DATA.walls.length).toBeGreaterThan(20);
     expect(FLOORPLAN_DATA.floorZones.length).toBeGreaterThan(10);
+    // 主卧彩平不含错误东延飘窗台，东侧仅窗洞深度短玻璃
+    expect(FLOORPLAN_DATA.furniture.some((f: any) => f.k === 'rect' && f.x0 === 9.9 && f.z0 === 10.25)).toBe(false);
+    expect(FLOORPLAN_DATA.windowsV.some((w: number[]) => w[0] === 10.34 && w[1] === 11.55 && w[2] === 12.02)).toBe(true);
     expect(UI_COPY.backDocHref).toBe('../');
     expect(UI_COPY.backDocLabel).toContain('返回协同文档');
   });
@@ -68,9 +73,9 @@ describe('720° 全景展厅：静态产物与动态站路由', () => {
     expect(await cssRes.text()).toContain('.back-doc-pill');
 
     for (const room of ROOMS) {
-      for (const prefix of ['pano', 'thumb']) {
-        const res = await ctx.app.request(`/showroom/assets/${prefix}-${room.id}.webp`);
-        expect(res.status, `${prefix}-${room.id}.webp`).toBe(200);
+      for (const file of [`pano-${room.id}.webp`, `pano-${room.id}-hd.webp`, `thumb-${room.id}.webp`]) {
+        const res = await ctx.app.request(`/showroom/assets/${file}`);
+        expect(res.status, file).toBe(200);
         expect(res.headers.get('content-type')).toBe('image/webp');
         const buf = Buffer.from(await res.arrayBuffer());
         expect(buf.subarray(0, 4).toString('ascii')).toBe('RIFF');

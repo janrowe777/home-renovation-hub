@@ -161,6 +161,7 @@ export const COLLISION_WALLS = [
   { id: 'ext-n-entry', x0: 1.13, z0: 5.45, x1: 2.96, z1: 5.62 },
   { id: 'ext-w-entry', x0: 1.13, z0: 5.55, x1: 1.31, z1: 7.08 },
   { id: 'ext-s-entry', x0: 1.13, z0: 6.94, x1: 2.85, z1: 7.12 },
+  { id: 'ext-w-entry-d', x0: 1.13, z0: 7.08, x1: 1.31, z1: 7.48 },
   { id: 'ext-w-d-corner', x0: 0.0, z0: 7.46, x1: 1.31, z1: 7.64 },
   { id: 'ext-w-d', x0: 0.0, z0: 7.58, x1: 0.18, z1: 13.22 },
   { id: 'ext-s-bal', x0: 0.0, z0: 13.04, x1: 6.68, z1: 13.22 },
@@ -273,7 +274,6 @@ export const FURNITURE_OBSTACLES = [
   { id: 'furn-master-bed', x0: 6.86, z0: 9.42, x1: 8.80, z1: 11.22 },
   { id: 'furn-master-nightstand-n', x0: 6.86, z0: 9.00, x1: 7.24, z1: 9.38 },
   { id: 'furn-master-nightstand-s', x0: 6.86, z0: 11.26, x1: 7.24, z1: 11.66 },
-  { id: 'furn-master-bay-e', x0: 9.90, z0: 10.20, x1: 10.43, z1: 12.10 },
   { id: 'furn-master-bay-s', x0: 7.46, z0: 11.55, x1: 10.43, z1: 12.10 },
 ];
 
@@ -906,8 +906,7 @@ export function createBlueprintSvgElement(doc, opts = {}) {
     fLine(8.16, 9.42, 8.16, 11.22, { stroke: fThin, sw: 0.85 }); // duvet fold
     fRect(6.86, 9.00, 7.26, 9.38, { fill: fSoft }); // nightstand N
     fRect(6.86, 11.26, 7.26, 11.66, { fill: fSoft }); // nightstand S
-    // L-shaped bay window seat
-    fRect(9.90, 10.25, 10.30, 11.98, { fill: '#F5F2EC', stroke: '#C8C2B8' });
+    // South straight-front bay window seat (east wall runs continuous to z=11.55)
     fRect(7.50, 11.55, 10.30, 11.98, { fill: '#F5F2EC', stroke: '#C8C2B8' });
   }
 
@@ -966,8 +965,8 @@ export function createBlueprintSvgElement(doc, opts = {}) {
   drawWindowH(9.20, 10.76, 1.81); // Bedroom B north window
   drawWindowV(11.47, 2.52, 4.18); // Bedroom B east window
   drawWindowV(10.34, 5.58, 6.60); // Master bath east window
-  drawWindowV(10.34, 10.25, 12.02); // Master bay east window
-  drawWindowH(7.50, 10.38, 12.01); // Master bay south window
+  drawWindowV(10.34, 11.55, 12.02); // Master bay east short corner glass (reveal depth only)
+  drawWindowH(7.50, 10.38, 12.01); // Master bay south long window
   drawWindowH(0.18, 6.62, 13.13); // 6.68m South Balcony panoramic window
 
   for (const leaf of slidingLeaves(pose.slide || 0)) {

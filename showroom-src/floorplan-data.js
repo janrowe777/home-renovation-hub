@@ -8,6 +8,7 @@ export const FLOOR_ZONES = [
   { id: 'bath-dry', roomId: 'dining', x0: 6.68, z0: 2.52, x1: 8.43, z1: 3.44, mat: 'tileLight' },
   { id: 'bedroom-b', roomId: 'bedroom-b', x0: 8.43, z0: 1.72, x1: 11.56, z1: 5.13, mat: 'walnutPlank' },
   { id: 'entry', roomId: 'dining', x0: 1.13, z0: 5.55, x1: 2.85, z1: 7.04, mat: 'tileLight' },
+  { id: 'entry-alcove', roomId: 'living', x0: 1.31, z0: 7.04, x1: 2.85, z1: 7.58, mat: 'tileLight' },
   { id: 'dining-area', roomId: 'dining', x0: 2.85, z0: 3.44, x1: 6.68, z1: 7.58, mat: 'tileLight' },
   { id: 'hall-ne', roomId: 'dining', x0: 6.68, z0: 3.44, x1: 8.43, z1: 5.13, mat: 'tileLight' },
   { id: 'living', roomId: 'living', x0: 2.85, z0: 7.58, x1: 6.68, z1: 11.57, mat: 'tileLight' },
@@ -34,6 +35,7 @@ export const WALLS = [
   { x0: 1.13, z0: 5.45, x1: 2.96, z1: 5.62 },
   { x0: 1.13, z0: 5.55, x1: 1.31, z1: 7.08 },
   { x0: 1.13, z0: 6.94, x1: 2.85, z1: 7.12 },
+  { x0: 1.13, z0: 7.08, x1: 1.31, z1: 7.48 },
   { x0: 0.0, z0: 7.46, x1: 1.31, z1: 7.64 },
   { x0: 0.0, z0: 7.58, x1: 0.18, z1: 13.22 },
   { x0: 0.0, z0: 13.04, x1: 6.68, z1: 13.22 },
@@ -55,7 +57,7 @@ export const WALLS = [
 ];
 
 export const FLOORPLAN_DATA = {
-  minimap: { scale: 14.2, ox: 24, oy: 16, vw: 212, vh: 220, initBearing: 100, initHFov: 96 },
+  minimap: { scale: 14.2, ox: 24, oy: 16, vw: 212, vh: 220, initBearing: 60, initHFov: 96 },
   plan2d: { scale: 52, ox: 190, oy: 86, vw: 980, vh: 860 },
   floorZones: FLOOR_ZONES,
   walls: WALLS,
@@ -127,10 +129,10 @@ export const FLOORPLAN_DATA = {
     { k: 'rect', x0: 6.78, z0: 1.78, x1: 7.42, z1: 2.16, a: { fill: '#F5F4F1', stroke: '#8E867B', rx: 7 } },
     { k: 'rect', x0: 7.46, z0: 0.90, x1: 8.34, z1: 1.66, a: { fill: '#C8CFD6', stroke: '#7A8590', opacity: '0.65' } },
 
-    // 卧室 A 力量健身房
+    // 卧室 A 力量健身房（默认收凳状态与 3D 同源）
     { k: 'rect', x0: 2.13, z0: 0.42, x1: 3.23, z1: 1.46, a: { fill: 'rgba(26,28,32,0.45)', stroke: '#1A1C1F', 'stroke-width': 1.8 } },
-    { k: 'line', x0: 1.84, z0: 1.24, x1: 3.52, z1: 1.24, a: { stroke: '#C6CBD2', 'stroke-width': 2.2 } },
-    { k: 'rect', x0: 2.48, z0: 0.92, x1: 2.88, z1: 1.84, a: { fill: '#24262A', stroke: '#111', rx: 3 } },
+    { k: 'line', x0: 1.84, z0: 1.32, x1: 3.52, z1: 1.32, a: { stroke: '#C6CBD2', 'stroke-width': 2.2 } },
+    { k: 'rect', x0: 1.96, z0: 2.83, x1: 3.06, z1: 3.21, a: { fill: '#24262A', stroke: '#111', rx: 3 } },
     { k: 'rect', x0: 1.34, z0: 2.02, x1: 1.78, z1: 3.12, a: { fill: '#2B2D31', stroke: '#18191B', rx: 2 } },
     { k: 'circle', cx: 3.84, cz: 2.15, r: 0.16, a: { fill: '#E8EAEE', stroke: '#6E737B' } },
 
@@ -144,11 +146,11 @@ export const FLOORPLAN_DATA = {
     { k: 'rect', x0: 10.77, z0: 1.92, x1: 11.35, z1: 2.26, a: { fill: '#EFECE6', stroke: '#8E867B' } },
     { k: 'rect', x0: 8.51, z0: 4.48, x1: 9.69, z1: 5.04, a: { fill: '#F3EFE8', stroke: '#8E867B' } },
 
-    // 主卫 7.0㎡ 双台盆
-    { k: 'rect', x0: 6.82, z0: 5.20, x1: 8.64, z1: 5.74, a: { fill: '#72553E', stroke: '#4A3425' } },
-    { k: 'rect', x0: 6.98, z0: 5.30, x1: 7.62, z1: 5.66, a: { fill: '#F7F5F0', stroke: '#9E968A', rx: 3 } },
-    { k: 'rect', x0: 7.84, z0: 5.30, x1: 8.48, z1: 5.66, a: { fill: '#F7F5F0', stroke: '#9E968A', rx: 3 } },
-    { k: 'rect', x0: 8.76, z0: 6.46, x1: 9.20, z1: 6.88, a: { fill: '#F6F5F2', stroke: '#8E867B', rx: 7 } },
+    // 主卫 7.0㎡ 双台盆试排（与 3D 同源：西北厕位待复尺 + 北中 1.6m 双盆 + 东独淋，浴缸保持可选）
+    { k: 'rect', x0: 7.03, z0: 5.20, x1: 7.41, z1: 5.88, a: { fill: '#F6F5F2', stroke: '#8E867B', rx: 7 } },
+    { k: 'rect', x0: 7.73, z0: 5.20, x1: 9.33, z1: 5.69, a: { fill: '#72553E', stroke: '#4A3425' } },
+    { k: 'rect', x0: 7.89, z0: 5.33, x1: 8.37, z1: 5.64, a: { fill: '#F7F5F0', stroke: '#9E968A', rx: 3 } },
+    { k: 'rect', x0: 8.69, z0: 5.33, x1: 9.17, z1: 5.64, a: { fill: '#F7F5F0', stroke: '#9E968A', rx: 3 } },
     { k: 'rect', x0: 9.35, z0: 5.20, x1: 10.22, z1: 6.90, a: { fill: '#C5CED6', stroke: '#6E7A85', opacity: '0.68' } },
 
     // 主卧方案 B
@@ -163,7 +165,7 @@ export const FLOORPLAN_DATA = {
     { k: 'rect', x0: 7.64, z0: 9.44, x1: 8.78, z1: 11.20, a: { fill: '#E3DBD0', stroke: '#C6BCAD', rx: 3 } },
     { k: 'rect', x0: 6.86, z0: 9.00, x1: 7.26, z1: 9.38, a: { fill: '#6B4F3B', stroke: '#4A3425', rx: 2 } },
     { k: 'rect', x0: 6.86, z0: 11.26, x1: 7.26, z1: 11.66, a: { fill: '#6B4F3B', stroke: '#4A3425', rx: 2 } },
-    { k: 'rect', x0: 9.90, z0: 10.25, x1: 10.26, z1: 11.94, a: { fill: '#ECE6DC', stroke: '#B5ACA0' } },
+    // 南向直前沿飘窗台（东实墙直抵 z=11.55，不沿东墙延伸第二条飘窗台）
     { k: 'rect', x0: 7.50, z0: 11.55, x1: 10.26, z1: 11.94, a: { fill: '#ECE6DC', stroke: '#B5ACA0' } },
   ],
   sofaFolded: [
@@ -181,7 +183,7 @@ export const FLOORPLAN_DATA = {
     {
       k: 'text',
       x: 9.35,
-      z: 10.32,
+      z: 9.32,
       text: '100–120寸 东墙直投',
       a: { 'font-size': 10, 'font-weight': 600, fill: '#FFF4D6', stroke: '#282B30', 'stroke-width': 3, 'paint-order': 'stroke' },
     },
@@ -195,7 +197,7 @@ export const FLOORPLAN_DATA = {
     },
     { k: 'rect', x0: 10.88, z0: 3.04, x1: 11.27, z1: 3.64, a: { fill: '#FFFFFF', stroke: '#B89668', rx: 3 } },
     { k: 'rect', x0: 10.88, z0: 3.74, x1: 11.27, z1: 4.34, a: { fill: '#FFFFFF', stroke: '#B89668', rx: 3 } },
-    { k: 'text', x: 10.32, z: 3.69, text: '1.5×2.0m 展开客床', a: { 'font-size': 9.5, 'font-weight': 600, fill: '#5B3F1D' } },
+    { k: 'text', x: 10.35, z: 4.12, text: '1.5×2.0m 展开客床', a: { 'font-size': 9.5, 'font-weight': 600, fill: '#5B3F1D' } },
     { k: 'line', x0: 8.50, z0: 4.10, x1: 9.34, z1: 4.10, a: { stroke: '#F5C469', 'stroke-width': 1.2, 'stroke-dasharray': '3,2' } },
     {
       k: 'text',
@@ -216,22 +218,22 @@ export const FLOORPLAN_DATA = {
   windowsV: [
     [11.47, 2.52, 4.18],
     [10.34, 5.58, 6.60],
-    [10.34, 10.25, 12.02],
+    [10.34, 11.55, 12.02], // 仅窗洞深度内东侧短转角玻璃
   ],
   slidingDoor: { x0: 4.20, x1: 5.96, z1: 3.38, z2: 3.43 },
   entryDoor: { x0: 1.13, z0: 5.78, w: 0.18, h: 1.04, arrowX0: 0.50, arrowX1: 1.00, arrowZ: 6.30 },
   roomLabels: [
-    { name: '卧室 A · 力量健身房', area: '10.4㎡', x: 2.74, z: 2.88, lightText: true },
+    { name: '卧室 A · 力量健身房', area: '10.4㎡', x: 2.68, z: 2.08, lightText: true },
     { name: '中厨', area: '6.8㎡', x: 5.40, z: 2.24 },
     { name: '公卫', area: '4.7㎡', x: 7.56, z: 2.02 },
-    { name: '北次卧 B · 书房', area: '10.7㎡', x: 9.76, z: 4.18 },
+    { name: '北次卧 B · 书房', area: '10.7㎡', x: 10.12, z: 4.78 },
     { name: '玄关', area: '1.49m', x: 2.08, z: 6.26 },
     { name: '餐厨水吧', area: '方案 A', x: 5.05, z: 3.96 },
     { name: '63㎡ 大横厅', area: '39.2㎡ + 12.2㎡', x: 4.92, z: 8.24 },
     { name: '封后南阳台', area: '11.6㎡', x: 4.68, z: 12.32 },
-    { name: '明主卫', area: '7.0㎡', x: 8.38, z: 6.14 },
+    { name: '明主卫', area: '7.0㎡ 双盆试排', x: 8.38, z: 6.26 },
     { name: '主卧更衣', area: '1.92m', x: 7.42, z: 8.30 },
-    { name: '主卧睡眠区', area: '19.2㎡', x: 8.65, z: 11.12 },
+    { name: '主卧睡眠区', area: '19.2㎡', x: 8.55, z: 11.24 },
   ],
   dimsH: [
     { x0: 0.0, x1: 11.56, ref: 'top', offset: -50, label: '11560mm' },

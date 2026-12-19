@@ -160,11 +160,11 @@ export function createSunlightSim() {
     },
     {
       id: 'master-bay',
-      label: '主卧东南 L 型飘窗',
-      shortLabel: '主卧东南飘窗',
+      label: '主卧南长窗·东侧短转角飘窗',
+      shortLabel: '主卧南向飘窗',
       faces: [
         { pos: [9.0, 1.2, 12.02], normal: [0, 0, 1] },
-        { pos: [10.35, 1.2, 11.15], normal: [1, 0, 0] },
+        { pos: [10.35, 1.2, 11.76], normal: [1, 0, 0] },
       ],
     },
     {

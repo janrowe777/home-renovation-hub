@@ -89,7 +89,7 @@ const ALLOWED_CONCEPT_RENDERS = new Set([
   'public/renders/05-master-suite-dressing-vanity.webp',
   'public/renders/06-balcony-glass-cat-room.webp',
 ]);
-/** 经审图脱敏的 720° 全景展厅 AI 生成等距柱状全景图与缩略图（不含任何真实窗外小区或私人照片） */
+/** 经审图脱敏的 720° 全景展厅校正模型离线渲染全景（4K 标准 + 8K 高清分级）与正透视缩略图 */
 const ALLOWED_SHOWROOM_ASSETS = new Set([
   'public/showroom/assets/pano-living.webp',
   'public/showroom/assets/pano-dining.webp',
@@ -98,6 +98,13 @@ const ALLOWED_SHOWROOM_ASSETS = new Set([
   'public/showroom/assets/pano-master-dress.webp',
   'public/showroom/assets/pano-bedroom-b.webp',
   'public/showroom/assets/pano-bedroom-a.webp',
+  'public/showroom/assets/pano-living-hd.webp',
+  'public/showroom/assets/pano-dining-hd.webp',
+  'public/showroom/assets/pano-balcony-hd.webp',
+  'public/showroom/assets/pano-master-sleep-hd.webp',
+  'public/showroom/assets/pano-master-dress-hd.webp',
+  'public/showroom/assets/pano-bedroom-b-hd.webp',
+  'public/showroom/assets/pano-bedroom-a-hd.webp',
   'public/showroom/assets/thumb-living.webp',
   'public/showroom/assets/thumb-dining.webp',
   'public/showroom/assets/thumb-balcony.webp',
@@ -212,7 +219,7 @@ describe('公开仓库脱敏', () => {
     expect(hits).toEqual([]);
   });
 
-  it('没有任何私人照片、视频或 PDF 文件，示例图只允许 SVG（仅放行 6 张 AI 意向图与 14 张脱敏 720° 展厅图）', () => {
+  it('没有任何私人照片、视频或 PDF 文件，示例图只允许 SVG（仅放行 6 张 AI 意向图与 21 张脱敏 720° 展厅分级图）', () => {
     const allowedMedia = new Set([...ALLOWED_CONCEPT_RENDERS, ...ALLOWED_SHOWROOM_ASSETS]);
     const media = files
       .map(rel)
@@ -222,7 +229,12 @@ describe('公开仓库脱敏', () => {
     for (const renderRel of allowedMedia) {
       const full = path.join(ROOT, renderRel);
       expect(fs.existsSync(full), renderRel).toBe(true);
-      expect(fs.statSync(full).size, `${renderRel} 应合理压缩`).toBeLessThan(200 * 1024);
+      const maxBytes = renderRel.endsWith('-hd.webp')
+        ? 1200 * 1024
+        : renderRel.includes('/pano-')
+          ? 450 * 1024
+          : 200 * 1024;
+      expect(fs.statSync(full).size, `${renderRel} 应合理压缩`).toBeLessThan(maxBytes);
     }
     expect(files.map(rel).some((n) => n.endsWith('panos-bundle.js'))).toBe(false);
     const seedAssets = fs.readdirSync(path.join(ROOT, 'seed-assets'));

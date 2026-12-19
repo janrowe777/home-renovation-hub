@@ -112,7 +112,7 @@ export const INTERIOR_CAMERA_VIEWS = [
     targetPos: [8.48, 1.12, 8.18],
     pinPos: [9.68, 0.14, 11.30],
     fov: 73,
-    note: '退至主卧东南转角大飘窗角朝西北看：左侧西墙深胡桃木隔音半墙与高脚架空床、右侧 1.60m 宽敞留白东墙、中景极窄黑框长虹移门+遮光帘柔性隔断、北段每日衣柜/次净衣位、东墙悬空梳妆台+通顶吊柜与主卫门。',
+    note: '退至主卧南长窗与东侧短转角窗角朝西北看：左侧西墙深胡桃木隔音半墙与高脚架空床、右侧 1.60m 连续留白东墙直抵飘窗边、南窗台前沿平直（实拍横档护栏保留不擅拆）、中景极窄黑框长虹移门+遮光帘柔性隔断、北段每日衣柜/次净衣位、东墙悬空梳妆台+通顶吊柜与主卫门。',
   },
   {
     id: 'cam-06',
@@ -195,7 +195,7 @@ export const FLOORPLAN_3D_ROOMS = [
     z0: 5.13,
     x1: 10.43,
     z1: 12.10,
-    note: '按主卧「适我化」方案 B 建模（3.75m×5.12m，保留东南 L 型飘窗，平地进深约 4.57m）：北段 1.90–1.95m×3.75m 采用 L 型单排布局（不做南北双排 0.60m 柜）——北墙中偏左设无遮挡内开主卫门（复尺核验周边是否为非承重轻体墙，若可西移 20–30cm 东北每日衣柜可拉长至约 2.0m），东北实墙约 1.75m×0.60m 全封闭哑光暖白每日衣柜通顶做到天花板（最上层 55cm 顶柜放冬被/压缩袋，内嵌 50–60cm 次净衣挂区与下置抽拉脏衣篮，柜前留 1.30–1.35m 净通道），东墙北段设 1.05m×0.48m 面朝东悬空深胡桃木梳妆台（CRI≥95 补光镜不向床反光，椅后净宽 >1.60m，上方 60cm 以上配 40–45cm 深到顶吊柜扩充收纳）与侧装全身镜，早起洗漱换衣梳妆全程不折返睡眠区；南北交界预埋顶轨设轻量柔性隔断（厚遮光帘+极窄黑框长虹/茶玻移门）并分睡眠/更衣/梳妆/起夜四路照明；南段纯睡眠区彻底零衣柜（床尾至东墙留白约 1.60m、100% 可逆），西墙做 5–7cm 真隔音构造+深胡桃木半墙，东西向摆 1.8m×2.0m 无厚床头高脚架空床（扫地机无死角通行、暂不配床尾凳）；新增主卧投影仪——床头西墙上方居中约 2.1–2.2m（避开 3500K 灯带与减震龙骨，预埋五孔插座+六类网口/50 穿线管）设极简深胡桃木壁挂隔板或吊装正投，投距约 3.4–3.5m 直投东侧高平整度细腻哑光暖白留白实墙（轻松投 100–120 寸、不装幕布槽不压层高、东墙下方留空仅靠地留备用电源/网口）；换季大件通过北段顶柜/梳妆台吊柜挖潜及玄关/次卧 B/卧室 D 西墙大柜全屋分流，东南 L 型飘窗保持干净留白（极简薄坐垫）；7.0㎡ 主卫保留 1.6m–1.8m 双台盆+独立马桶+淋浴；主卧不让猫进。',
+    note: '按主卧「适我化」方案 B 建模（3.75m×5.12m，南向长窗+东侧窗洞内短转角窗、台前沿直、东墙连续直抵飘窗边、保留实拍横档与黑色护栏，精确分格与可拆性待复尺，平地进深约 4.57m）：北段 1.90–1.95m×3.75m 采用 L 型单排布局（不做南北双排 0.60m 柜）——北墙中偏左设无遮挡内开主卫门（复尺核验周边是否为非承重轻体墙，若可西移 20–30cm 东北每日衣柜可拉长至约 2.0m），东北实墙约 1.75m×0.60m 全封闭哑光暖白每日衣柜通顶做到天花板（最上层 55cm 顶柜放冬被/压缩袋，内嵌 50–60cm 次净衣挂区与下置抽拉脏衣篮，柜前留 1.30–1.35m 净通道），东墙北段设 1.05m×0.48m 面朝东悬空深胡桃木梳妆台（CRI≥95 补光镜不向床反光，椅后净宽 >1.60m，上方 60cm 以上配 40–45cm 深到顶吊柜扩充收纳）与侧装全身镜，早起洗漱换衣梳妆全程不折返睡眠区；南北交界预埋顶轨设轻量柔性隔断（厚遮光帘+极窄黑框长虹/茶玻移门）并分睡眠/更衣/梳妆/起夜四路照明；南段纯睡眠区彻底零衣柜（床尾至东墙留白约 1.60m、100% 可逆），西墙做 5–7cm 真隔音构造+深胡桃木半墙，东西向摆 1.8m×2.0m 无厚床头高脚架空床（扫地机无死角通行、暂不配床尾凳）；新增主卧投影仪——床头西墙上方居中约 2.1–2.2m（避开 3500K 灯带与减震龙骨，预埋五孔插座+六类网口/50 穿线管）设极简深胡桃木壁挂隔板或吊装正投，投距约 3.4–3.5m 直投东侧高平整度细腻哑光暖白留白实墙（轻松投 100–120 寸、不装幕布槽不压层高、东墙下方留空仅靠地留备用电源/网口）；换季大件通过北段顶柜/梳妆台吊柜挖潜及玄关/次卧 B/卧室 D 西墙大柜全屋分流，南向飘窗保持干净留白（极简薄坐垫）；7.0㎡ 主卫保留 1.6m–1.8m 双台盆+独立马桶+淋浴（主卫试排及浴缸未定保持可选）；主卧不让猫进。',
   },
   {
     id: 'kitchen', documentRoomId: 'r-dining',
@@ -830,6 +830,17 @@ export function mountFloorPlan3D(canvas, options) {
     floorGroup.add(fMesh);
     floorMeshes.push(fMesh);
   }
+  // Close interior alcove floor between Entry south wall (z=7.04) and Bedroom D north edge (z=7.58)
+  var alcoveFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.85 - 1.33, 7.58 - 7.04),
+    makeFloorMat('tileLight', 2.85 - 1.33, 7.58 - 7.04),
+  );
+  alcoveFloor.rotation.x = -Math.PI * 0.5;
+  alcoveFloor.position.set((1.33 + 2.85) * 0.5, 0.005, (7.04 + 7.58) * 0.5);
+  alcoveFloor.receiveShadow = true;
+  alcoveFloor.userData.roomId = 'living';
+  floorGroup.add(alcoveFloor);
+  floorMeshes.push(alcoveFloor);
 
   // =========================================================================
   // 2) Architectural Walls, Windows & Doors (with Smart Cutaway Side Tags, zero corner Z-fighting)
@@ -873,7 +884,7 @@ export function mountFloorPlan3D(canvas, options) {
   addWindowPane(11.41, 0.38, 2.46, 11.49, 0.408, 4.30, 'east', true);
   addWall(11.36, 2.46, 11.56, 4.30, 'east', WIN_TOP, WALL_FULL_H);
   addWall(11.36, 4.30, 11.56, 5.13, 'east');
-  addWall(10.43, 4.93, 11.36, 5.13, 'east');
+  addWall(10.23, 4.93, 11.36, 5.13, 'east');
   // Delicate sheer white curtains framing Bedroom B's north & east windows (interior/walk)
   var bedBSheerN1 = addBox(wallsGroup, 9.14, 0.04, 1.93, 9.36, WIN_TOP - 0.02, 1.98, mats.sheer, { castShadow: false });
   var bedBSheerN2 = addBox(wallsGroup, 10.60, 0.04, 1.93, 10.80, WIN_TOP - 0.02, 1.98, mats.sheer, { castShadow: false });
@@ -881,19 +892,40 @@ export function mountFloorPlan3D(canvas, options) {
   var bedBSheerE2 = addBox(wallsGroup, 11.30, 0.04, 4.08, 11.35, WIN_TOP - 0.02, 4.30, mats.sheer, { castShadow: false });
   upperOnlyMeshes.push(bedBSheerN1, bedBSheerN2, bedBSheerE1, bedBSheerE2);
 
-  // 2.4 Master Bath + Master Suite east wall & SE L-shaped bay window (non-overlapping L-seat!)
+  // 2.4 Master Bath + Master Suite continuous east projection wall & south bay window with east short corner glass
   addWall(10.23, 5.13, 10.43, 5.58, 'east');
   addWall(10.23, 5.58, 10.43, 6.60, 'east', 0, 0.52);
   const bathPane = addWindowPane(10.29, 0.52, 5.58, 10.35, WIN_TOP, 6.60, 'east', false);
   addWall(10.23, 5.58, 10.43, 6.60, 'east', WIN_TOP, WALL_FULL_H);
-  addWall(10.23, 6.60, 10.43, 10.20, 'east');
-  // SE L-bay window seat (strictly split at z=11.55 to eliminate corner marble Z-fighting!) + tall corner glass
-  addBox(wallsGroup, 9.90, 0, 10.20, 10.43, 0.44, 11.55, mats.marbleTop);
+  // Continuous solid east projection wall all the way to bay sill edge (z=11.55)
+  addWall(10.23, 6.60, 10.43, 11.55, 'east');
+  // Straight-front south bay seat (z=11.55..12.10, preserving existing sill depth; no east bay extension)
   addBox(wallsGroup, 7.46, 0, 11.55, 10.43, 0.44, 12.10, mats.marbleTop);
-  addWindowPane(10.32, 0.44, 10.20, 10.38, WIN_TOP, 11.98, 'east', false);
+  // East short corner glass strictly within window reveal (z=11.55..11.98) + corner post + south long window
+  addWindowPane(10.32, 0.44, 11.55, 10.38, WIN_TOP, 11.98, 'east', false);
+  addWindowPane(10.305, 0.44, 11.55, 10.39, WIN_TOP, 11.585, 'east', true);
+  addWindowPane(10.305, 0.44, 11.55, 10.39, 0.475, 11.98, 'east', true);
+  addWindowPane(10.305, WIN_TOP - 0.035, 11.55, 10.39, WIN_TOP, 11.98, 'east', true);
   addWindowPane(7.46, 0.44, 11.98, 10.32, WIN_TOP, 12.04, 'south', false);
-  addWindowPane(10.32, 0.44, 11.98, 10.38, WIN_TOP, 12.04, 'south', true);
-  addWall(10.23, 10.20, 10.43, 11.90, 'east', WIN_TOP, WALL_FULL_H);
+  addWindowPane(7.46, 0.44, 11.96, 7.50, WIN_TOP, 12.05, 'south', true);
+  addWindowPane(7.46, 0.44, 11.96, 10.38, 0.475, 12.05, 'south', true);
+  addWindowPane(7.46, WIN_TOP - 0.035, 11.96, 10.38, WIN_TOP, 12.05, 'south', true);
+  addWindowPane(10.305, 0.44, 11.96, 10.39, WIN_TOP, 12.05, 'south', true);
+  // Schematic vertical mullions + preserved site horizontal transom & black safety guardrail (pending site re-measurement)
+  addWindowPane(8.41, 0.475, 11.965, 8.44, WIN_TOP - 0.035, 12.045, 'south', true);
+  addWindowPane(9.36, 0.475, 11.965, 9.39, WIN_TOP - 0.035, 12.045, 'south', true);
+  addWindowPane(7.46, 1.98, 11.96, 10.38, 2.02, 12.05, 'south', true);
+  addWindowPane(10.305, 1.98, 11.55, 10.39, 2.02, 11.98, 'east', true);
+  // Matte-black interior safety guardrail along south window & east short return (retained per site photo)
+  addWindowPane(7.48, 1.12, 11.895, 10.285, 1.155, 11.93, 'south', true);
+  addWindowPane(7.48, 0.78, 11.90, 10.285, 0.805, 11.925, 'south', true);
+  addWindowPane(10.255, 1.12, 11.56, 10.285, 1.155, 11.93, 'east', true);
+  addWindowPane(10.255, 0.78, 11.56, 10.285, 0.805, 11.925, 'east', true);
+  for (const gx of [7.50, 8.42, 9.37, 10.265]) {
+    addWindowPane(gx - 0.012, 0.44, 11.90, gx + 0.012, 1.14, 11.925, 'south', true);
+  }
+  addWindowPane(10.255, 0.44, 11.56, 10.285, 1.14, 11.585, 'east', true);
+  addWall(10.23, 11.55, 10.43, 11.90, 'east', WIN_TOP, WALL_FULL_H);
   addWall(7.46, 11.90, 10.43, 12.10, 'south', WIN_TOP, WALL_FULL_H);
   addWall(6.68, 11.90, 7.46, 12.10, 'south');
 
@@ -982,6 +1014,12 @@ export function mountFloorPlan3D(canvas, options) {
     cMesh.receiveShadow = true;
     ceilingGroup.add(cMesh);
   }
+  // Close ceiling leak over Entry-south / Bedroom-D-north interior alcove (x=1.33..2.85, z=7.04..7.58)
+  var alcoveCeil = new THREE.Mesh(new THREE.PlaneGeometry(2.85 - 1.33, 7.58 - 7.04), mats.ceiling);
+  alcoveCeil.rotation.x = Math.PI * 0.5;
+  alcoveCeil.position.set((1.33 + 2.85) * 0.5, WALL_FULL_H, (7.04 + 7.58) * 0.5);
+  alcoveCeil.receiveShadow = true;
+  ceilingGroup.add(alcoveCeil);
 
   // Ultra-slim 18cm perimeter tray drop + 3500K 回字形隐藏灯带 around 63㎡ Great Hall (central height stays full 2.95m!)
   var trayDrop = 0.18;
@@ -1463,9 +1501,8 @@ export function mountFloorPlan3D(canvas, options) {
   addBox(furnitureGroup, 6.96, 0.440, 10.40, 7.38, 0.58, 11.08, mats.pillowCream);
   addBox(furnitureGroup, 6.86, 0.34, 9.00, 7.24, 0.44, 9.38, mats.walnut);
   addBox(furnitureGroup, 6.86, 0.34, 11.26, 7.24, 0.44, 11.66, mats.walnut);
-  // Subtle bay window cushion (non-overlapping L-cushions, 0.004m above marble seat)
-  addBox(furnitureGroup, 7.50, 0.444, 11.58, 10.26, 0.494, 11.96, mats.sofaMain);
-  addBox(furnitureGroup, 9.93, 0.444, 10.24, 10.26, 0.494, 11.576, mats.sofaMain);
+  // Subtle straight bay window cushion (0.004m above straight south marble seat, clear of east wall & guardrail)
+  addBox(furnitureGroup, 7.50, 0.444, 11.58, 10.22, 0.494, 11.87, mats.sofaMain);
 
   // --- 5.9 主卫 7.0㎡（双台盆 + 镜柜 + 马桶 + 独立淋浴） & 公卫 4.7㎡（干湿二分离）（柜体与台面严格分层防共面闪烁） ---
   const bath = buildBath({ furniture: furnitureGroup, box: addBox, cyl: addCyl, mats, pane: bathPane });
@@ -3047,6 +3084,39 @@ export function mountFloorPlan3D(canvas, options) {
   };
 
   resizeRenderer();
+
+  if (typeof options.onSceneReady === 'function') {
+    options.onSceneReady({
+      scene: scene,
+      renderer: renderer,
+      camera: camera,
+      mats: mats,
+      groups: {
+        baseSlabGroup: baseSlabGroup,
+        floorGroup: floorGroup,
+        wallsGroup: wallsGroup,
+        ceilingGroup: ceilingGroup,
+        furnitureGroup: furnitureGroup,
+        glassDoorGroup: glassDoorGroup,
+        sunlightContextGroup: sunlightContextGroup,
+      },
+      lights: {
+        ambientLight: ambientLight,
+        hemiLight: hemiLight,
+        sunLight: sunLight,
+        fillLight: fillLight,
+        bounceLight: bounceLight,
+      },
+      gym: gym,
+      vanityMirror: vanityMirror,
+      stopLoop: function () {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+    });
+  }
 
   return controller;
 }

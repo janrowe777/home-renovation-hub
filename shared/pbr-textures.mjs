@@ -449,7 +449,7 @@ function paintGymRubber(size) {
 }
 
 /**
- * 7) 细腻滚涂暖白艺术漆微肌理（墙面与吊顶）
+ * 7) 细腻滚涂暖白艺术漆微肌理（墙面与吊顶，无粗噪点）
  */
 function paintPlasterWall(size) {
   const pair = makeCanvas(size, size);
@@ -464,14 +464,28 @@ function paintPlasterWall(size) {
   bctx.fillStyle = '#C8C8C8';
   bctx.fillRect(0, 0, size, size);
 
-  for (let i = 0; i < 1600; i++) {
+  // Subtle broad plaster clouding (imperceptible up close, prevents flat CG look)
+  for (let i = 0; i < 90; i++) {
     const x = rand() * size;
     const y = rand() * size;
-    const r = 1 + rand() * 3.5;
-    ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.16)' : 'rgba(186,178,166,0.09)';
-    ctx.fillRect(x, y, r, r);
-    bctx.fillStyle = rand() > 0.5 ? 'rgba(235,235,235,0.18)' : 'rgba(165,165,165,0.18)';
-    bctx.fillRect(x, y, r, r);
+    const r = 24 + rand() * 68;
+    const grad = ctx.createRadialGradient(x, y, 2, x, y, r);
+    grad.addColorStop(0, rand() > 0.5 ? 'rgba(255,254,251,0.06)' : 'rgba(214,207,196,0.035)');
+    grad.addColorStop(1, 'rgba(250,248,244,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Ultra-fine eggshell roller micro-bump (1px subtle grain only)
+  for (let i = 0; i < 3200; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(195,188,178,0.025)';
+    ctx.fillRect(x, y, 1.2, 1.2);
+    bctx.fillStyle = rand() > 0.5 ? 'rgba(218,218,218,0.14)' : 'rgba(182,182,182,0.14)';
+    bctx.fillRect(x, y, 1.5, 1.5);
   }
 
   return { map: canvas, bumpMap: bumpCanvas };

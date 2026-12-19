@@ -54,14 +54,14 @@ export function createPanoViewer(
   const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 1200);
   camera.position.set(0, 0, 0);
 
-  const outerGeo = new THREE.SphereGeometry(500, 72, 48);
+  const outerGeo = new THREE.SphereGeometry(500, 96, 64);
   outerGeo.scale(-1, 1, 1);
   const outerMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const outerMesh = new THREE.Mesh(outerGeo, outerMat);
   outerMesh.renderOrder = 0;
   scene.add(outerMesh);
 
-  const innerGeo = new THREE.SphereGeometry(490, 72, 48);
+  const innerGeo = new THREE.SphereGeometry(490, 96, 64);
   innerGeo.scale(-1, 1, 1);
   const innerMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
@@ -75,39 +75,129 @@ export function createPanoViewer(
   scene.add(innerMesh);
 
   const textureCache = new Map();
-  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const hdCache = new Map();
+  const hdInflight = new Map();
+  const maxTextureSize = renderer.capabilities.maxTextureSize || 4096;
+  const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
 
-  function resolvePanoSrc(roomId) {
-    if (assets && assets[roomId] && assets[roomId].pano) return assets[roomId].pano;
-    if (window.__PANO_ASSETS__ && window.__PANO_ASSETS__[roomId] && window.__PANO_ASSETS__[roomId].pano) {
-      return window.__PANO_ASSETS__[roomId].pano;
-    }
-    return `./assets/pano-${roomId}.webp`;
+  function isSaveData() {
+    const conn = typeof navigator !== 'undefined' ? navigator.connection : null;
+    return !!(conn && (conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g'));
   }
 
-  function loadRoomTexture(roomId) {
-    if (textureCache.has(roomId)) {
-      return Promise.resolve(textureCache.get(roomId));
+  function hasStaticFiles() {
+    if (assets && Object.keys(assets).length > 0) return false;
+    if (window.__PANO_ASSETS__ && Object.keys(window.__PANO_ASSETS__).length > 0) return false;
+    return true;
+  }
+
+  function resolvePanoSrc(roomId, tier = 'std') {
+    if (assets && assets[roomId]) {
+      if (tier === 'hd' && assets[roomId].panoHd) return assets[roomId].panoHd;
+      if (assets[roomId].pano) return assets[roomId].pano;
     }
-    const src = resolvePanoSrc(roomId);
+    if (window.__PANO_ASSETS__ && window.__PANO_ASSETS__[roomId]) {
+      if (tier === 'hd' && window.__PANO_ASSETS__[roomId].panoHd) return window.__PANO_ASSETS__[roomId].panoHd;
+      if (window.__PANO_ASSETS__[roomId].pano) return window.__PANO_ASSETS__[roomId].pano;
+    }
+    return tier === 'hd' ? `./assets/pano-${roomId}-hd.webp` : `./assets/pano-${roomId}.webp`;
+  }
+
+  function shouldUseHdTier(forceZoom = false) {
+    if (maxTextureSize < 8192 || isSaveData()) return false;
+    if (!hasStaticFiles()) {
+      const sample = (assets || window.__PANO_ASSETS__ || {})[currentRoomId];
+      if (!sample || !sample.panoHd) return false;
+    }
+    if (forceZoom) return true;
+    const vw = canvasContainer.clientWidth || window.innerWidth || 0;
+    const vh = canvasContainer.clientHeight || window.innerHeight || 0;
+    const dpr = window.devicePixelRatio || 1;
+    // Desktop / tablet or high-DPI wide displays automatically upgrade to 8K HD; narrow phones keep fast 4K until zoom-in
+    return Math.max(vw, vh) >= 900 || (vw * dpr >= 1400);
+  }
+
+  function buildPanoTexture(img, tier) {
+    const tex = new THREE.Texture(img);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.anisotropy = maxAniso;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.userData = {
+      width: img.naturalWidth || img.width || 0,
+      height: img.naturalHeight || img.height || 0,
+      tier,
+    };
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function loadImageTexture(src, tier) {
     return new Promise((resolve, reject) => {
       const img = new Image();
+      img.decoding = 'async';
       img.onload = () => {
-        const tex = new THREE.Texture(img);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.minFilter = THREE.LinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        tex.anisotropy = maxAniso;
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.ClampToEdgeWrapping;
-        tex.generateMipmaps = false;
-        tex.needsUpdate = true;
-        textureCache.set(roomId, tex);
-        resolve(tex);
+        const done = () => resolve(buildPanoTexture(img, tier));
+        if (typeof img.decode === 'function') {
+          img.decode().then(done, done);
+        } else {
+          done();
+        }
       };
       img.onerror = (err) => reject(err);
       img.src = src;
     });
+  }
+
+  function loadRoomTexture(roomId) {
+    if (hdCache.has(roomId)) {
+      return Promise.resolve(hdCache.get(roomId));
+    }
+    if (textureCache.has(roomId)) {
+      return Promise.resolve(textureCache.get(roomId));
+    }
+    const src = resolvePanoSrc(roomId, 'std');
+    return loadImageTexture(src, '4k').then((tex) => {
+      if (destroyed) {
+        tex.dispose();
+        return tex;
+      }
+      textureCache.set(roomId, tex);
+      return tex;
+    });
+  }
+
+  function maybeUpgradeRoomToHd(roomId, forceZoom = false) {
+    if (destroyed || hdCache.has(roomId) || hdInflight.has(roomId)) return;
+    if (!shouldUseHdTier(forceZoom)) return;
+    const src = resolvePanoSrc(roomId, 'hd');
+    if (src === resolvePanoSrc(roomId, 'std')) return;
+    const p = loadImageTexture(src, '8k-hd')
+      .then((hdTex) => {
+        hdInflight.delete(roomId);
+        if (destroyed) {
+          hdTex.dispose();
+          return;
+        }
+        hdCache.set(roomId, hdTex);
+        if (currentRoomId === roomId && (!transition || transition.toRoomId === roomId)) {
+          outerMat.map = hdTex;
+          outerMat.needsUpdate = true;
+        }
+        // Keep std cache entry disposed only if not currently transitioning from it
+        const oldStd = textureCache.get(roomId);
+        if (oldStd && oldStd !== outerMat.map && oldStd !== innerMat.map) {
+          oldStd.dispose();
+          textureCache.delete(roomId);
+        }
+      })
+      .catch(() => {
+        hdInflight.delete(roomId);
+      });
+    hdInflight.set(roomId, p);
   }
 
   function preloadAll() {
@@ -253,7 +343,8 @@ export function createPanoViewer(
     outerMat.map = tex;
     outerMat.needsUpdate = true;
     onRoomChanged && onRoomChanged(room.id);
-    setTimeout(preloadAll, 80);
+    maybeUpgradeRoomToHd(room.id);
+    setTimeout(preloadAll, 120);
   }
 
   async function goToRoom(roomId, opts = {}) {
@@ -281,6 +372,7 @@ export function createPanoViewer(
       transition = null;
       tourElapsed = 0;
       onRoomChanged && onRoomChanged(room.id);
+      maybeUpgradeRoomToHd(room.id);
       return;
     }
 
@@ -308,6 +400,7 @@ export function createPanoViewer(
     velYaw = 0;
     velPitch = 0;
     tourElapsed = 0;
+    maybeUpgradeRoomToHd(room.id);
   }
 
   function resetView() {
@@ -482,6 +575,9 @@ export function createPanoViewer(
       }
 
       fov += (targetFov - fov) * Math.min(1, dt * 11);
+      if (fov < 64) {
+        maybeUpgradeRoomToHd(currentRoomId, true);
+      }
     }
 
     renderFrame();
@@ -505,14 +601,28 @@ export function createPanoViewer(
   }
 
   function getState() {
+    const activeTex = outerMat.map;
+    const meta = (activeTex && activeTex.userData) || {};
+    const hFov = getHorizontalFovDeg();
+    const texW = meta.width || 0;
+    const texH = meta.height || 0;
     return {
       roomId: currentRoomId,
       yaw,
       pitch,
       fov,
+      hFov,
       bearing: getCompassBearingDeg(currentRoomId, yaw),
       autoMode,
-      loadedTextures: [...textureCache.keys()],
+      loadedTextures: [...new Set([...textureCache.keys(), ...hdCache.keys()])],
+      hdLoadedTextures: [...hdCache.keys()],
+      textureWidth: texW,
+      textureHeight: texH,
+      tier: meta.tier || '4k',
+      maxTextureSize,
+      canvasWidth: renderer.domElement.width,
+      canvasHeight: renderer.domElement.height,
+      effectiveSourcePxW: texW ? Math.round((hFov / 360) * texW) : 0,
     };
   }
 
@@ -525,6 +635,7 @@ export function createPanoViewer(
     if (f !== undefined) {
       fov = clamp(f, FOV_MIN, FOV_MAX);
       targetFov = fov;
+      if (fov < 64) maybeUpgradeRoomToHd(currentRoomId, true);
     }
     renderFrame();
   }
@@ -535,6 +646,8 @@ export function createPanoViewer(
     window.removeEventListener('resize', resize);
     for (const tex of textureCache.values()) tex.dispose();
     textureCache.clear();
+    for (const tex of hdCache.values()) tex.dispose();
+    hdCache.clear();
     outerGeo.dispose();
     outerMat.dispose();
     innerGeo.dispose();
