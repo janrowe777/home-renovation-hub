@@ -298,6 +298,7 @@ export function createDefaultTimeline() {
         checklist: [
           { id: 'p2-1', text: '按复尺定最终平面图（核对主卧方案 B 尺寸链、63㎡ 横厅+阳台三段+玻璃猫房、二分离公卫与次卧 A1）', done: false },
           { id: 'p2-2', text: '全套施工图（拆改/水电/吊顶/隔音/木作立面）与效果图定稿', done: false },
+          { id: 'fit-light-plan', text: '用暖白、深胡桃木和哑黑小样在日光与 3500K 灯下比色。灯控图标出环境光、餐桌重点光和水吧操作光的分控关系。', done: false },
           { id: 'p2-3', text: '拿统一配置单比价 2–3 家暖通（地暖+中央空调+新风）、封窗与施工队', done: false },
           { id: 'p2-4', text: '锁死 40 万全包总表（可签约额 ≤35 万 + 5 万不可动用机动金）', done: false },
         ],
@@ -336,6 +337,7 @@ export function createDefaultTimeline() {
         status: 'todo',
         rainSensitive: false,
         checklist: [
+          { id: 'fit-switches', text: '开槽前按回家换鞋、洗手、冲咖啡、观影和清扫逐段复核开关插座。点位图逐项标明设备、常电或开关控制、完成面高度及柜门遮挡，现场贴标试用。', done: false },
           { id: 'p4-1', text: '强弱电开槽布管与全屋网线（电竞桌/书房/猫房 ≥3 插座独立排风/主卧四路灯控与智能床插座）并验收试压', done: false },
           { id: 'p4-2', text: '中央空调内机与新风主机管道吊装打压', done: false },
           { id: 'p4-3', text: '南阳台 6.68m 封窗安装并做淋水试漏', done: false },
@@ -359,6 +361,7 @@ export function createDefaultTimeline() {
         checklist: [
           { id: 'p5-1', text: '瓦工贴砖与美缝（含阳台玻璃猫房地砖无缝收口与预埋玻璃槽）', done: false },
           { id: 'p5-2', text: '木工吊顶（空调/新风风口、3500K 灯带槽、主卧柔性隔断顶埋轨、L 型电动双轨窗帘盒、电视墙与主卧护墙板基层）', done: false },
+          { id: 'fit-mirror', text: '公卫下单前按贴砖完成面复尺。立面叠画镜柜固定点、暗管、补光出线和龙头，模拟镜门全开、抽屉全拉及排水检修，确认过道净宽。', done: false },
           { id: 'p5-3', text: '【长周期前置】瓦木完工立刻安排全屋定制（玄关除味鞋柜/主卧更衣区/电竞桌/家政柜）、木门与极窄黑框玻璃猫房门精准复尺下单（35–45 天）', done: false },
         ],
         note: '',
@@ -397,6 +400,7 @@ export function createDefaultTimeline() {
         rainSensitive: true,
         checklist: [
           { id: 'p7-1', text: '厨卫吊顶、灯具、开关面板、空调/新风风口安装与通电调试', done: false },
+          { id: 'fit-night', text: '夜间逐组试灯。坐在沙发和餐椅上检查屏幕反光与裸露光源，站在水吧检查手影，记录需调整的灯位或角度。', done: false },
           { id: 'p7-2', text: '若主卧选木地板则先铺地板再装衣柜与室内门', done: false },
           { id: 'p7-3', text: '全屋定制柜、极窄黑框玻璃猫房门、室内静音门与踢脚线安装', done: false },
           { id: 'p7-4', text: '主卫双台盆、公卫外置干区台盆、洁具与窗帘（白纱+主卧柔性隔断遮光帘/移门）安装', done: false },
