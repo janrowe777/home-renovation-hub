@@ -42,11 +42,23 @@ describe('720° 全景展厅：静态产物与动态站路由', () => {
         expect(fs.statSync(asset).size).toBeGreaterThan(10 * 1024);
       }
       if (room.id === 'bedroom-b') {
-        expect(room.lightingVariants?.map((v) => v.id)).toEqual(['day', 'night']);
-        for (const file of ['pano-bedroom-b-night.webp', 'pano-bedroom-b-night-hd.webp']) {
-          const asset = path.join(ROOT, 'public', 'showroom', 'assets', file);
-          expect(fs.existsSync(asset), asset).toBe(true);
-          expect(fs.statSync(asset).size).toBeGreaterThan(10 * 1024);
+        expect(room.trialBadge).toContain('图纸试排');
+        expect(room.lightingVariants?.map((v) => v.id)).toEqual([
+          'day',
+          'day-sofa-closed',
+          'day-bed-open',
+          'day-bed-closed',
+          'night',
+          'night-sofa-closed',
+          'night-bed-open',
+          'night-bed-closed',
+        ]);
+        for (const v of room.lightingVariants || []) {
+          for (const file of [`pano-${v.assetKey}.webp`, `pano-${v.assetKey}-hd.webp`]) {
+            const asset = path.join(ROOT, 'public', 'showroom', 'assets', file);
+            expect(fs.existsSync(asset), asset).toBe(true);
+            expect(fs.statSync(asset).size).toBeGreaterThan(10 * 1024);
+          }
         }
       } else {
         expect(room.lightingVariants).toBeUndefined();

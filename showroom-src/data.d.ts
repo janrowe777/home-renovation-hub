@@ -20,6 +20,10 @@ export interface ShowroomDetailPin {
 export interface ShowroomLightingVariant {
   id: string;
   label: string;
+  shortLabel?: string;
+  light?: 'day' | 'night';
+  furn?: 'sofa' | 'bed';
+  door?: 'open' | 'closed';
   assetKey: string;
 }
 
@@ -30,6 +34,7 @@ export interface ShowroomRoom {
   area: string;
   tagline: string;
   planSummary: string;
+  trialBadge?: string;
   mapPos: { x: number; z: number };
   planBounds: { x: number; z: number; w: number; h: number };
   initialView: { yaw: number; pitch: number; fov: number };

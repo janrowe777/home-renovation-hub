@@ -515,7 +515,7 @@ button:focus-visible {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.20);
 }
 
-/* 书房专属：同角度昼夜灯光切换胶囊（仅北次卧书房显示，绝不遮挡雷达与热区） */
+/* 书房专属：同角度 8 态（日/夜 × 沙发/展床 × 北铰开门/闭门）切换条与试排标注 */
 .study-lighting-toggle {
   position: absolute;
   top: 66px;
@@ -535,6 +535,46 @@ button:focus-visible {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
 }
 
+.study-lighting-toggle.is-multi-axis {
+  height: auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  max-width: calc(100vw - 24px);
+}
+
+.study-trial-badge {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #f3d5a5;
+  background: rgba(215, 166, 99, 0.16);
+  border: 1px solid rgba(215, 166, 99, 0.34);
+  padding: 1px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.study-axis-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.study-axis-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
 .study-lighting-toggle[hidden] {
   display: none !important;
 }
@@ -543,13 +583,13 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 13px;
+  gap: 4px;
+  height: 26px;
+  padding: 0 11px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(255, 255, 255, 0.84);
   white-space: nowrap;
   transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -570,16 +610,28 @@ button:focus-visible {
   .study-lighting-toggle {
     top: auto;
     bottom: 84px;
-    height: 38px;
-    padding: 3px 4px;
+    height: auto;
+    padding: 5px 6px;
+  }
+  .study-lighting-toggle.is-multi-axis {
+    width: calc(100vw - 20px);
+    max-width: 420px;
+    border-radius: 12px;
+  }
+  .study-trial-badge {
+    font-size: 10.5px;
+    padding: 1px 8px;
+  }
+  .study-axis-row {
+    gap: 4px;
   }
   .study-light-btn {
-    height: 30px;
-    padding: 0 14px;
-    font-size: 13px;
+    height: 28px;
+    padding: 0 9px;
+    font-size: 11.5px;
   }
   .toast {
-    bottom: 132px;
+    bottom: 206px;
   }
 }
 

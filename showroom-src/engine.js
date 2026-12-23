@@ -565,6 +565,87 @@ export function mountShowroomApp(appEl, { data, floorplan, assets = null, loadHd
     }
     const activeVar = viewer.getRoomVariant(state.roomId) || variants[0];
     studyLightingToggle.removeAttribute('hidden');
+
+    const isMultiAxis = variants.some((v) => v.light && v.furn && v.door);
+    if (isMultiAxis) {
+      const curLight = activeVar.light || 'day';
+      const curFurn = activeVar.furn || 'sofa';
+      const curDoor = activeVar.door || 'open';
+
+      const pickAxis = (patch) => {
+        const nextL = patch.light ?? curLight;
+        const nextF = patch.furn ?? curFurn;
+        const nextD = patch.door ?? curDoor;
+        const found = variants.find((v) => v.light === nextL && v.furn === nextF && v.door === nextD);
+        if (found) setLightingVariant(found.id);
+      };
+
+      const makeSeg = (axisName, items, activeVal) =>
+        h(
+          'div',
+          { class: 'study-axis-seg', 'data-axis': axisName },
+          ...items.map((it) =>
+            h(
+              'button',
+              {
+                type: 'button',
+                class: `study-light-btn${activeVal === it.val ? ' is-active' : ''}`,
+                'data-axis-val': `${axisName}:${it.val}`,
+                'data-variant': it.variantId || null,
+                title: it.title,
+                onclick: () => pickAxis({ [axisName]: it.val }),
+              },
+              it.icon || null,
+              h('span', { text: it.label }),
+            ),
+          ),
+        );
+
+      const sunIcon = iconSvg('0 0 18 18', 13, 13, [['circle', { cx: '9', cy: '9', r: '3' }], ['path', { d: 'M9 2.2v1.6M9 14.2v1.6M2.2 9h1.6M14.2 9h1.6M4.2 4.2l1.1 1.1M12.7 12.7l1.1 1.1M13.8 4.2l-1.1 1.1M5.3 12.7l-1.1 1.1' }]], { strokeWidth: 1.5, linecap: 'round' });
+      const moonIcon = iconSvg('0 0 18 18', 13, 13, [['path', { d: 'M13.6 10.9A5.4 5.4 0 0 1 7.1 4.4a5.4 5.4 0 1 0 6.5 6.5z' }]], { strokeWidth: 1.6, linecap: 'round', linejoin: 'round' });
+
+      const children = [];
+      if (room.trialBadge) {
+        children.push(h('div', { class: 'study-trial-badge', text: room.trialBadge }));
+      }
+      children.push(
+        h(
+          'div',
+          { class: 'study-axis-row' },
+          makeSeg(
+            'light',
+            [
+              { val: 'day', label: '日景', title: '同角度切换自然日景', icon: sunIcon, variantId: curFurn === 'sofa' && curDoor === 'open' ? 'day' : null },
+              { val: 'night', label: '夜间', title: '同角度切换夜间桌搭灯光', icon: moonIcon, variantId: curFurn === 'sofa' && curDoor === 'open' ? 'night' : null },
+            ],
+            curLight,
+          ),
+          makeSeg(
+            'furn',
+            [
+              { val: 'sofa', label: '沙发办公', title: '西墙沙发收起办公态' },
+              { val: 'bed', label: '1.5m展床', title: '西墙 1.5m×2.0m 客床展开态' },
+            ],
+            curFurn,
+          ),
+          makeSeg(
+            'door',
+            [
+              { val: 'open', label: '北铰开90°', title: '北铰房门开启 90°' },
+              { val: 'closed', label: '闭门0°', title: '北铰房门关闭 0°' },
+            ],
+            curDoor,
+          ),
+        ),
+      );
+      studyLightingToggle.classList.add('is-multi-axis');
+      studyLightingToggle.replaceChildren(...children);
+      const shortTxt = activeVar.shortLabel || activeVar.label;
+      toolbarRoomSub.textContent = `${room.name} · ${room.area} · ${shortTxt}`;
+      return;
+    }
+
+    studyLightingToggle.classList.remove('is-multi-axis');
     studyLightingToggle.replaceChildren(
       ...variants.map((v) => {
         const isNight = v.id === 'night';

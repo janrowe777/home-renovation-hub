@@ -193,6 +193,12 @@ describe('GitHub Pages 加密只读版：产物', () => {
     expect(fs.readdirSync(path.join(outDir, 'showroom', 'hd')).sort()).toEqual([
       'balcony.enc.json',
       'bedroom-a.enc.json',
+      'bedroom-b-day-bed-closed.enc.json',
+      'bedroom-b-day-bed-open.enc.json',
+      'bedroom-b-day-sofa-closed.enc.json',
+      'bedroom-b-night-bed-closed.enc.json',
+      'bedroom-b-night-bed-open.enc.json',
+      'bedroom-b-night-sofa-closed.enc.json',
       'bedroom-b-night.enc.json',
       'bedroom-b.enc.json',
       'dining.enc.json',

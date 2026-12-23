@@ -89,7 +89,7 @@ const ALLOWED_CONCEPT_RENDERS = new Set([
   'public/renders/05-master-suite-dressing-vanity.webp',
   'public/renders/06-balcony-glass-cat-room.webp',
 ]);
-/** 经审图脱敏的 720° 全景展厅校正模型离线渲染全景（4K 标准 + 8K 高清分级）与正透视缩略图 */
+/** 经审图脱敏的 720° 全景展厅 Blender Cycles 离线渲染全景（4K 标准 + 8K 高清分级，含北次卧 B-N5 试排 8 态）与正透视缩略图 */
 const ALLOWED_SHOWROOM_ASSETS = new Set([
   'public/showroom/assets/pano-living.webp',
   'public/showroom/assets/pano-dining.webp',
@@ -98,7 +98,13 @@ const ALLOWED_SHOWROOM_ASSETS = new Set([
   'public/showroom/assets/pano-master-dress.webp',
   'public/showroom/assets/pano-master-bath.webp',
   'public/showroom/assets/pano-bedroom-b.webp',
+  'public/showroom/assets/pano-bedroom-b-day-sofa-closed.webp',
+  'public/showroom/assets/pano-bedroom-b-day-bed-open.webp',
+  'public/showroom/assets/pano-bedroom-b-day-bed-closed.webp',
   'public/showroom/assets/pano-bedroom-b-night.webp',
+  'public/showroom/assets/pano-bedroom-b-night-sofa-closed.webp',
+  'public/showroom/assets/pano-bedroom-b-night-bed-open.webp',
+  'public/showroom/assets/pano-bedroom-b-night-bed-closed.webp',
   'public/showroom/assets/pano-bedroom-a.webp',
   'public/showroom/assets/pano-living-hd.webp',
   'public/showroom/assets/pano-dining-hd.webp',
@@ -107,7 +113,13 @@ const ALLOWED_SHOWROOM_ASSETS = new Set([
   'public/showroom/assets/pano-master-dress-hd.webp',
   'public/showroom/assets/pano-master-bath-hd.webp',
   'public/showroom/assets/pano-bedroom-b-hd.webp',
+  'public/showroom/assets/pano-bedroom-b-day-sofa-closed-hd.webp',
+  'public/showroom/assets/pano-bedroom-b-day-bed-open-hd.webp',
+  'public/showroom/assets/pano-bedroom-b-day-bed-closed-hd.webp',
   'public/showroom/assets/pano-bedroom-b-night-hd.webp',
+  'public/showroom/assets/pano-bedroom-b-night-sofa-closed-hd.webp',
+  'public/showroom/assets/pano-bedroom-b-night-bed-open-hd.webp',
+  'public/showroom/assets/pano-bedroom-b-night-bed-closed-hd.webp',
   'public/showroom/assets/pano-bedroom-a-hd.webp',
   'public/showroom/assets/thumb-living.webp',
   'public/showroom/assets/thumb-dining.webp',
