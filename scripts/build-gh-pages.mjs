@@ -22,6 +22,7 @@ import { CONCEPT_RENDERS, CONCEPT_RENDERS_FOOTNOTE } from '../shared/concept-ren
 import { FLOORPLAN_3D_ROOMS, FLOORPLAN_3D_VIEWS, INTERIOR_CAMERA_VIEWS } from '../shared/floorplan3d-engine.mjs';
 import { createFinancePlanSkeleton } from '../shared/finance-plan.mjs';
 import { computeTimelineSchedule, createDefaultTimeline } from '../shared/timeline.mjs';
+import { withFitOutChecks } from '../shared/fit-out.mjs';
 import { encryptFinanceDoc, extractFinanceEnvelope } from './build-finance-page.mjs';
 import {
   BUDGET_SUMMARY as SHOWROOM_BUDGET,
@@ -122,7 +123,8 @@ function copyChipGroup(g) {
  * 从 hub-state.json 逐字段白名单拷贝出要加密的内容。
  * housePrivate、privateMemo、shares、drive 不在白名单里，永远不会进入载荷。
  */
-export function buildPayload(state, dataDir, opts = {}) {
+export function buildPayload(snapshot, dataDir, opts = {}) {
+  const state = withFitOutChecks(snapshot);
   const includePrivate = !!opts.includePrivate;
   const maxBytes = Math.round((opts.maxImageKb ?? DEFAULT_MAX_IMAGE_KB) * 1024);
   const keep = (visibility) => includePrivate || isPublic(visibility);

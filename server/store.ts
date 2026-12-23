@@ -32,7 +32,7 @@ function blankLike<T>(value: T): T {
   return value;
 }
 
-const OPTIONAL_ROOT_KEYS: (keyof HubState)[] = ['basics', 'occupancy', 'livingHabits', 'timeline'];
+const OPTIONAL_ROOT_KEYS: (keyof HubState)[] = ['basics', 'occupancy', 'livingHabits', 'timeline', 'fitOutChecksAdded'];
 
 export type ChangeHook = (state: HubState) => void | Promise<void>;
 

@@ -49,7 +49,7 @@ describe('装修时间计划表：基准日期联动与江南梅雨季预警计�
     expect(res.currentPhaseId).toBe('p-1-inspect');
     expect(res.currentPhaseStatus).toBe('doing');
     expect(res.doneItems).toBe(0);
-    expect(res.totalItems).toBe(33);
+    expect(res.totalItems).toBe(37);
     expect(res.progressPercent).toBe(0);
 
     // 默认排期下：阶段 5 在 06-05 结束（入梅前）、阶段 7 在 07-13 开始（出梅后），仅阶段 6 跨梅雨期
@@ -103,7 +103,7 @@ describe('装修时间计划表：阅读模式与编辑模式渲染', () => {
     const out = renderToStaticMarkup(createElement(TimelineSection, { timeline: plan, edit: false }));
 
     for (const must of [
-      '已完成 1 / 33 项',
+      '已完成 1 / 37 项',
       '2026.12.20',
       '2027.02.22',
       '2027 年 10 月中下旬',

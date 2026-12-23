@@ -1,5 +1,6 @@
 import type { HubState, Room } from '../shared/types';
 import { createDefaultTimeline } from '../shared/timeline.mjs';
+import { withFitOutChecks } from '../shared/fit-out.mjs';
 import { LATEST_LIVING_HABITS, LATEST_ROOMS, LATEST_STYLE_BRIEF } from './seed';
 
 function roomText(r: Room): string {
@@ -584,5 +585,6 @@ export function applyLatestLayoutDecisions(input: HubState): { state: HubState; 
     changed = true;
   }
 
-  return { state: changed ? draft : input, changed };
+  const state = withFitOutChecks(changed ? draft : input);
+  return { state, changed: state !== input };
 }

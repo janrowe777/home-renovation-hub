@@ -1,5 +1,6 @@
 import type { FileEntry, HubState, LivingHabit, Room, StyleBrief } from '../shared/types';
 import { createDefaultTimeline } from '../shared/timeline.mjs';
+import { withFitOutChecks } from '../shared/fit-out.mjs';
 
 /**
  * 首次启动（DATA_DIR/hub-state.json 不存在）时使用的通用示例数据。
@@ -370,7 +371,7 @@ export const LATEST_STYLE_BRIEF: StyleBrief = {
 
 export function createSeedState(): HubState {
   const t = SEED_TIME;
-  return {
+  return withFitOutChecks({
     schema: 1,
     updatedAt: t,
     house: {
@@ -573,5 +574,5 @@ export function createSeedState(): HubState {
     files: [],
     shares: [],
     drive: { contextFileId: null, lastSyncAt: null, lastError: null },
-  };
+  });
 }

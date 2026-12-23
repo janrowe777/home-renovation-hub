@@ -286,6 +286,7 @@ export interface DriveState {
 }
 
 export interface HubState {
+  fitOutChecksAdded?: boolean;
   schema: 1;
   updatedAt: string;
   house: HouseProfile;
